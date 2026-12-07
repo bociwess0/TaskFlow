@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   checkEntryDate,
+  checkEntryMinutes,
   DESCRIPTION_MAX_LENGTH,
   MAX_MINUTES_PER_DAY,
   type TimeEntryRuleProject,
@@ -50,13 +51,11 @@ export function getTimeEntrySchema({ today, findProject }: TimeEntrySchemaContex
         ),
     })
     .superRefine((values, context) => {
+      // The same duration rule as the service: more than 0, in steps of 15 minutes.
       const minutes = toMinutes(values.hours, values.minutes);
-      if (minutes <= 0) {
-        context.addIssue({
-          code: "custom",
-          message: "Duration must be greater than 0.",
-          path: ["hours"],
-        });
+      const minutesError = checkEntryMinutes(minutes);
+      if (minutesError) {
+        context.addIssue({ code: "custom", message: minutesError, path: ["hours"] });
       } else if (minutes > MAX_MINUTES_PER_DAY) {
         context.addIssue({
           code: "custom",
@@ -92,7 +91,7 @@ export function getNewEntryDefaults(date: string): TimeEntryFormValues {
   };
 }
 
-/** Form values of an existing entry. Durations are logged in steps of 15 minutes. */
+/** Form values of an existing entry; the rules allow only durations in steps of 15 minutes. */
 export function getEditEntryDefaults(entry: TimeEntry): TimeEntryFormValues {
   const rest = String(entry.minutes % 60).padStart(2, "0");
   return {

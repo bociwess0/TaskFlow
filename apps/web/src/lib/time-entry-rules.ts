@@ -11,6 +11,8 @@ import type { TimeEntry, TimeEntryInput } from "@/types/timesheet";
 
 export const MAX_MINUTES_PER_DAY = 24 * 60;
 export const DESCRIPTION_MAX_LENGTH = 200;
+/** Durations are logged in steps of 15 minutes (the form offers 00, 15, 30 and 45). */
+export const MINUTE_STEP = 15;
 
 export type TimeEntryRuleProject = Pick<Project, "status" | "startDate" | "endDate" | "members">;
 
@@ -53,10 +55,13 @@ export function checkEntryTask(
   return null;
 }
 
-/** The duration is a whole number of minutes greater than 0. */
+/** The duration is a whole number of minutes greater than 0, in steps of 15 minutes. */
 export function checkEntryMinutes(minutes: number) {
   if (!Number.isInteger(minutes) || minutes <= 0) {
     return "Duration must be a whole number of minutes greater than 0.";
+  }
+  if (minutes % MINUTE_STEP !== 0) {
+    return "Duration must be in steps of 15 minutes.";
   }
   return null;
 }

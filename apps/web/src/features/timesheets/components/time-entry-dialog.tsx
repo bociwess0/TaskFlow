@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert, Plus } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -129,14 +129,23 @@ function TimeEntryForm({ entry, onSaved }: TimeEntryFormProps) {
     ) ?? [];
   const findProject = (projectId: string) => projects.find((project) => project.id === projectId);
 
-  const { register, control, handleSubmit, setValue, formState } = useForm<TimeEntryFormValues>({
-    resolver: zodResolver(getTimeEntrySchema({ today, findProject })),
-    defaultValues: entry
-      ? getEditEntryDefaults(entry)
-      : // Today in the current week, otherwise the Monday of the selected week.
-        getNewEntryDefaults(isCurrentWeek ? today : weekStart),
-  });
+  const { register, control, handleSubmit, setValue, subscribe, formState } =
+    useForm<TimeEntryFormValues>({
+      resolver: zodResolver(getTimeEntrySchema({ today, findProject })),
+      defaultValues: entry
+        ? getEditEntryDefaults(entry)
+        : // Today in the current week, otherwise the Monday of the selected week.
+          getNewEntryDefaults(isCurrentWeek ? today : weekStart),
+    });
   const { errors } = formState;
+
+  // A save error is about the values that were sent, so it goes away once any value changes.
+  // Only a failed save is reset: resetting a pending one would drop its onSuccess (closing).
+  const { isError: saveFailed, reset: resetSave } = mutation;
+  useEffect(() => {
+    if (!saveFailed) return;
+    return subscribe({ formState: { values: true }, callback: () => resetSave() });
+  }, [subscribe, saveFailed, resetSave]);
 
   const projectId = useWatch({ control, name: "projectId" });
   const selectedProject = findProject(projectId);
