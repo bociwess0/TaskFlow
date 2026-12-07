@@ -1,3 +1,5 @@
+import { addDays, parseIsoDate, toIsoDate } from "@/lib/dates";
+
 const LOCALE = "en-US";
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
@@ -22,6 +24,13 @@ export function formatRelativeTime(date: string | Date, now = new Date()): strin
   return "just now";
 }
 
+/** Duration in minutes as hours and minutes: "38h 30m", "4h 00m", "0h 00m". */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = String(minutes % 60).padStart(2, "0");
+  return `${hours}h ${rest}m`;
+}
+
 /** "Sep 25" */
 export function formatShortDate(date: string | Date): string {
   return new Date(date).toLocaleDateString(LOCALE, { month: "short", day: "numeric" });
@@ -44,6 +53,19 @@ export function formatDate(isoDate: string): string {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+/**
+ * Monday–Sunday week from its Monday (YYYY-MM-DD): "Nov 30 – Dec 6, 2026", or with both
+ * years when the week crosses into a new year: "Dec 28, 2026 – Jan 3, 2027".
+ */
+export function formatWeekRange(weekStart: string): string {
+  const weekEnd = toIsoDate(addDays(parseIsoDate(weekStart), 6));
+  const start =
+    weekStart.slice(0, 4) === weekEnd.slice(0, 4)
+      ? formatShortIsoDate(weekStart)
+      : formatDate(weekStart);
+  return `${start} – ${formatDate(weekEnd)}`;
 }
 
 /** "Mon, Sep 23, 2024" */
