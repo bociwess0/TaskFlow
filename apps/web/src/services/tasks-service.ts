@@ -247,6 +247,11 @@ let tasks: Task[] = [
   },
 ];
 
+/** For other mock services that need a task (e.g. task titles of time entries). */
+export function findMockTask(id: string): Task | undefined {
+  return tasks.find((task) => task.id === id);
+}
+
 /**
  * Tasks of one project, ordered by status column and position.
  * Rejects with a 404 ApiError for an unknown project, the same way the API will respond.

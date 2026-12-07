@@ -38,7 +38,8 @@ import {
   toAllocationInput,
 } from "@/features/resources/schemas";
 import { useTeamMembers } from "@/features/team/hooks/use-team-members";
-import { ALLOCATING_PROJECT_STATUSES, toIsoDate } from "@/lib/utilization";
+import { toIsoDate } from "@/lib/dates";
+import { ALLOCATING_PROJECT_STATUSES } from "@/lib/utilization";
 
 const CONTROL_CLASS = "h-10 bg-card";
 const SELECT_TRIGGER_CLASS = "w-full bg-card px-3 data-[size=default]:h-10";

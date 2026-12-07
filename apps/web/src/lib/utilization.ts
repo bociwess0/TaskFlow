@@ -1,3 +1,4 @@
+import { addDays, getWeekStart, parseIsoDate, toIsoDate } from "@/lib/dates";
 import type { Project, ProjectStatus } from "@/types/project";
 import type {
   Allocation,
@@ -102,23 +103,6 @@ export function getWeeks(period: DateRange): DateRange[] {
   return weeks;
 }
 
-/** Local date as YYYY-MM-DD (toISOString would use UTC and can give yesterday). */
-export function toIsoDate(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
-/** YYYY-MM-DD as a local date (new Date("YYYY-MM-DD") would be UTC midnight). */
-function parseIsoDate(isoDate: string): Date {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
-function addDays(date: Date, days: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
 /**
  * Start and end of the period that contains `today` (local dates):
  * week is Monday–Sunday, month and quarter are calendar ones.
@@ -129,11 +113,8 @@ export function getPeriodRange(period: ResourcePeriod, today: Date = new Date())
 
   switch (period) {
     case "week": {
-      // getDay() is 0 for Sunday; the week starts on Monday.
-      const daysSinceMonday = (today.getDay() + 6) % 7;
-      const start = addDays(today, -daysSinceMonday);
-      const end = addDays(start, 6);
-      return { start: toIsoDate(start), end: toIsoDate(end) };
+      const start = getWeekStart(toIsoDate(today));
+      return { start, end: toIsoDate(addDays(parseIsoDate(start), 6)) };
     }
     case "month":
       return {

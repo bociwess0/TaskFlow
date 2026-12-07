@@ -111,18 +111,18 @@ Grana `feature/resources`, spojena u `main` (PR #5) · dizajn `06-resources.png`
 | 8 | `AllocationDialog`: dodela člana projektu sa procentom i preventivnim upozorenjem kad ukupno prelazi 100% | ✓ | `feat(resources): add allocation dialog with overallocation warning` |
 | 9 | Završetak: pull request i merge u `main` | ✓ | PR #5 |
 
-### 1.7 Timesheets ☐
-Dizajn `07-timesheets.png` · ruta `/timesheets`
+### 1.7 Timesheets ▶
+Grana `feature/timesheets` · dizajn `07-timesheets.png` · ruta `/timesheets`
 
-| # | Korak | Status |
-|---|---|---|
-| 1 | Podaci: tip `TimeEntry`, mock po nedeljama, `useTimeEntries` | ☐ |
-| 2 | `WeekPicker`: izbor nedelje (u URL-u) | ☐ |
-| 3 | Kartice: Total Hours, Billable, Non-billable, Entries | ☐ |
-| 4 | Bedž Billable / Non-billable (preko `StatusBadge` tonova) | ☐ |
-| 5 | `TimeEntriesTable` (My Entries) sa izmenom i brisanjem | ☐ |
-| 6 | `TimeEntryDialog`: dodavanje i izmena, validacija (najviše 24 h dnevno, samo projekti na kojima je član) | ☐ |
-| 7 | Tab Team Overview za project managera | ☐ |
+| # | Korak | Status | Commit |
+|---|---|---|---|
+| 1 | Podaci: tipovi `TimeEntry` i `TimesheetWeek`, mock po nedeljama, `getMyTimesheet({ weekStart })`, `useMyTimesheet`, `lib/dates.ts` i `formatDuration` | ✓ | `feat(timesheets): add time entry types and mock service` |
+| 2 | `WeekPicker`: izbor nedelje (u URL-u) | ☐ | |
+| 3 | Kartice: Total Hours, Billable, Non-billable, Entries | ☐ | |
+| 4 | Bedž Billable / Non-billable (preko `StatusBadge` tonova) | ☐ | |
+| 5 | `TimeEntriesTable` (My Entries) sa izmenom i brisanjem | ☐ | |
+| 6 | `TimeEntryDialog`: dodavanje i izmena, validacija (najviše 24 h dnevno, samo projekti na kojima je član, datum unutar perioda projekta) | ☐ | |
+| 7 | Tab Team Overview za project managera | ☐ | |
 
 ### 1.8 Settings ☐
 Dizajn `09-settings.png` · ruta `/settings`
@@ -195,6 +195,7 @@ Razbija se na korake kad dođemo do nje.
 - **Kanban:** na dizajnu je tabla projekta „Website Redesign“, kog nema u listi projekata. Zadaci sa dizajna su u mock-u vezani za E-commerce Platform.
 - **Kanban:** dizajn za istu vrstu posla koristi labele „dev“ i „development“. Koristi se samo „development“.
 - **Team:** broj projekata na dizajnu (npr. Bogdan 5) ne odgovara mock projektima. Broj se računa iz članstva u projektima (bez arhiviranih), pa se razlikuje od dizajna. Ivan (Project Manager) i pozvani korisnik nisu na dizajnu, a u mock-u jesu.
+- **Timesheets:** izabrana je nedelja 16–22. septembar, a tabela ima unose i van nje (21–23. septembar). Prikazuju se samo unosi iz izabrane nedelje.
 
 ## Za kasnije
 
@@ -223,3 +224,5 @@ Razbija se na korake kad dođemo do nje.
 - Dodela člana projektu: backend mora da proveri ista pravila kao mock `createAllocation` (409 ako je član već na projektu; 400 za neaktivnog člana, projekat koji nije PLANNING / IN_PROGRESS, procenat van 1–100, kraj pre početka i period van perioda projekta) i da sme samo Admin ili PM tog projekta. Preopterećenje se ne odbija, samo se upozorava.
 - Po specifikaciji je jedna alokacija po članu i projektu (ProjectMember). Ako zatreba više perioda na istom projektu (npr. 50% u oktobru, 30% u novembru), to traži poseban model (npr. `AllocationPeriod`). Project View već uzima vrh nedeljnog zbira, pa bi i tada bio tačan.
 - Pragovi statusa zauzetosti su zasad podrazumevani (50% i 100%). Treba ih čitati iz podešavanja organizacije (korak 1.8/4).
+- Trajanje unosa vremena se čuva u minutima (ceo broj), pa tako treba i u Prisma šemi (`TimeEntry.minutes`), a ne kao decimalni sati.
+- „Hours This Week“ na Dashboard-u je zasad fiksan broj u mock-u. Treba da dolazi iz timesheet-a.

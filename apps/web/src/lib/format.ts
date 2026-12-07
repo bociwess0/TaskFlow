@@ -22,6 +22,13 @@ export function formatRelativeTime(date: string | Date, now = new Date()): strin
   return "just now";
 }
 
+/** Duration in minutes as hours and minutes: "38h 30m", "4h 00m", "0h 00m". */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = String(minutes % 60).padStart(2, "0");
+  return `${hours}h ${rest}m`;
+}
+
 /** "Sep 25" */
 export function formatShortDate(date: string | Date): string {
   return new Date(date).toLocaleDateString(LOCALE, { month: "short", day: "numeric" });
