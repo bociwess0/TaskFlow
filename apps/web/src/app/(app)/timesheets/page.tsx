@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
+import { AddTimeEntryButton } from "@/features/timesheets/components/time-entry-dialog";
 import {
   TimeEntriesTable,
   TimeEntriesTableSkeleton,
@@ -24,9 +25,12 @@ export default function TimesheetsPage() {
         title="Timesheets"
         description="Track your work hours and manage time entries."
         actions={
-          <Suspense fallback={<WeekPickerSkeleton />}>
-            <WeekPicker />
-          </Suspense>
+          <>
+            <Suspense fallback={<WeekPickerSkeleton />}>
+              <WeekPicker />
+            </Suspense>
+            <AddTimeEntryButton />
+          </>
         }
       />
       <Suspense

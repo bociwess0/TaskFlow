@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TimeEntryDialog } from "@/features/timesheets/components/time-entry-dialog";
 import { useDeleteTimeEntry } from "@/features/timesheets/hooks/use-delete-time-entry";
 import { useMyTimesheet } from "@/features/timesheets/hooks/use-my-timesheet";
 import { useTimesheetWeek } from "@/features/timesheets/hooks/use-timesheet-week";
@@ -34,6 +35,7 @@ const DESCRIPTION_CELL = "max-w-64 truncate";
 export function TimeEntriesTable() {
   const { weekStart } = useTimesheetWeek();
   const { data, isPending, isError, refetch } = useMyTimesheet(weekStart);
+  const [editing, setEditing] = useState<TimeEntryListItem | null>(null);
 
   if (isPending) {
     return <TimeEntriesTableSkeleton />;
@@ -56,13 +58,16 @@ export function TimeEntriesTable() {
   }
 
   return (
-    <TableCard>
-      <TableBody>
-        {data.entries.map((entry) => (
-          <EntryRow key={entry.id} entry={entry} />
-        ))}
-      </TableBody>
-    </TableCard>
+    <>
+      <TableCard>
+        <TableBody>
+          {data.entries.map((entry) => (
+            <EntryRow key={entry.id} entry={entry} onEdit={() => setEditing(entry)} />
+          ))}
+        </TableBody>
+      </TableCard>
+      <TimeEntryDialog open={editing !== null} entry={editing} onClose={() => setEditing(null)} />
+    </>
   );
 }
 
@@ -112,7 +117,12 @@ function TableCard({ children }: { children: ReactNode }) {
   );
 }
 
-function EntryRow({ entry }: { entry: TimeEntryListItem }) {
+interface EntryRowProps {
+  entry: TimeEntryListItem;
+  onEdit: () => void;
+}
+
+function EntryRow({ entry, onEdit }: EntryRowProps) {
   return (
     <TableRow>
       <TableCell className={cn(FIRST_CELL, "py-3")}>{formatShortIsoDate(entry.date)}</TableCell>
@@ -128,7 +138,12 @@ function EntryRow({ entry }: { entry: TimeEntryListItem }) {
         {entry.description}
       </TableCell>
       <TableCell className={LAST_CELL}>
-        <DeleteEntryAction entryId={entry.id} />
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" size="icon-sm" aria-label="Edit entry" onClick={onEdit}>
+            <Pencil />
+          </Button>
+          <DeleteEntryAction entryId={entry.id} />
+        </div>
       </TableCell>
     </TableRow>
   );
@@ -201,7 +216,10 @@ function EntryRowSkeleton() {
         <Skeleton className="h-4 w-40" />
       </TableCell>
       <TableCell className={LAST_CELL}>
-        <Skeleton className="ml-auto size-7 rounded-md" />
+        <div className="flex justify-end gap-2">
+          <Skeleton className="size-7 rounded-md" />
+          <Skeleton className="size-7 rounded-md" />
+        </div>
       </TableCell>
     </TableRow>
   );
