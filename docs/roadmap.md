@@ -117,7 +117,7 @@ Grana `feature/timesheets` · dizajn `07-timesheets.png` · ruta `/timesheets`
 | # | Korak | Status | Commit |
 |---|---|---|---|
 | 1 | Podaci: tipovi `TimeEntry` i `TimesheetWeek`, mock po nedeljama, `getMyTimesheet({ weekStart })`, `useMyTimesheet`, `lib/dates.ts` i `formatDuration` | ✓ | `feat(timesheets): add time entry types and mock service` |
-| 2 | `WeekPicker`: izbor nedelje (u URL-u) | ☐ | |
+| 2 | Strana `/timesheets` i `WeekPicker`: izbor nedelje (u URL-u) | ✓ | `feat(timesheets): add timesheets page and week picker` |
 | 3 | Kartice: Total Hours, Billable, Non-billable, Entries | ☐ | |
 | 4 | Bedž Billable / Non-billable (preko `StatusBadge` tonova) | ☐ | |
 | 5 | `TimeEntriesTable` (My Entries) sa izmenom i brisanjem | ☐ | |

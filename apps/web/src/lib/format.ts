@@ -1,3 +1,5 @@
+import { addDays, parseIsoDate, toIsoDate } from "@/lib/dates";
+
 const LOCALE = "en-US";
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
@@ -51,6 +53,19 @@ export function formatDate(isoDate: string): string {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+/**
+ * Monday–Sunday week from its Monday (YYYY-MM-DD): "Nov 30 – Dec 6, 2026", or with both
+ * years when the week crosses into a new year: "Dec 28, 2026 – Jan 3, 2027".
+ */
+export function formatWeekRange(weekStart: string): string {
+  const weekEnd = toIsoDate(addDays(parseIsoDate(weekStart), 6));
+  const start =
+    weekStart.slice(0, 4) === weekEnd.slice(0, 4)
+      ? formatShortIsoDate(weekStart)
+      : formatDate(weekStart);
+  return `${start} – ${formatDate(weekEnd)}`;
 }
 
 /** "Mon, Sep 23, 2024" */
