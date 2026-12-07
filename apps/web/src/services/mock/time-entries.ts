@@ -1,12 +1,11 @@
 import { addWeeks, getWeekStart, parseIsoDate, addDays, toIsoDate } from "@/lib/dates";
+import { getLoggedMinutes, validateTimeEntry } from "@/lib/time-entry-rules";
 import { mockUsers } from "@/services/mock/users";
 import { findMockProject } from "@/services/projects-service";
 import { findMockTask } from "@/services/tasks-service";
 import type { TimeEntry, TimeEntryType } from "@/types/timesheet";
 
 const { bogdan, ivan, marko, sara } = mockUsers;
-
-const MAX_MINUTES_PER_DAY = 24 * 60;
 
 interface EntrySeed {
   projectId: string;
@@ -256,22 +255,29 @@ const plans: WeekPlan[] = [
   { userId: ivan.id, weeksAgo: 1, template: ivanWeek },
 ];
 
-/** The same rules the API checks when an entry is saved; broken mock data fails loudly. */
-function assertValidSeed(userId: string, date: string, seed: EntrySeed): void {
-  const project = findMockProject(seed.projectId);
-  if (
-    !project ||
-    project.status === "ARCHIVED" ||
-    !project.members.some((member) => member.id === userId)
-  ) {
-    throw new Error(`Mock time entry: ${userId} can't log time on ${seed.projectId}`);
-  }
-  // Like allocations, time is logged only within the project period.
-  if (date < project.startDate || date > project.endDate) {
-    throw new Error(`Mock time entry: ${date} is outside the period of ${seed.projectId}`);
-  }
-  if (seed.taskId && findMockTask(seed.taskId)?.projectId !== seed.projectId) {
-    throw new Error(`Mock time entry: task ${seed.taskId} is not on ${seed.projectId}`);
+/**
+ * The same rules the service and the API check when an entry is saved (lib/time-entry-rules.ts),
+ * against the entries built so far; broken mock data fails loudly.
+ */
+function assertValidSeed(
+  entries: TimeEntry[],
+  userId: string,
+  date: string,
+  today: string,
+  seed: EntrySeed,
+): void {
+  const error = validateTimeEntry(
+    { ...seed, date },
+    {
+      userId,
+      project: findMockProject(seed.projectId),
+      task: seed.taskId ? findMockTask(seed.taskId) : undefined,
+      today,
+      loggedMinutes: getLoggedMinutes(entries, userId, date),
+    },
+  );
+  if (error) {
+    throw new Error(`Mock time entry of ${userId} on ${date} (${seed.description}): ${error}`);
   }
 }
 
@@ -289,13 +295,8 @@ function buildEntries(): TimeEntry[] {
       // The current week only up to today.
       if (date > today) return;
 
-      const dayMinutes = daySeeds.reduce((sum, seed) => sum + seed.minutes, 0);
-      if (dayMinutes > MAX_MINUTES_PER_DAY) {
-        throw new Error(`Mock time entries: ${userId} has more than 24 h on ${date}`);
-      }
-
       for (const seed of daySeeds) {
-        assertValidSeed(userId, date, seed);
+        assertValidSeed(entries, userId, date, today, seed);
         entries.push({ id: `te-${entries.length + 1}`, userId, date, ...seed });
       }
     });

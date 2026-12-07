@@ -1,4 +1,5 @@
 import { addDays, getWeekStart, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
+import { getLoggedMinutes, validateTimeEntry } from "@/lib/time-entry-rules";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
 import { mockTimeEntries } from "@/services/mock/time-entries";
@@ -8,6 +9,7 @@ import { findMockTask } from "@/services/tasks-service";
 import type {
   MyTimesheetParams,
   TimeEntry,
+  TimeEntryInput,
   TimeEntryListItem,
   TimesheetSummary,
   TimesheetWeek,
@@ -15,6 +17,7 @@ import type {
 
 /** Entries on the "server"; mutations change this list. */
 let timeEntries: TimeEntry[] = [...mockTimeEntries];
+let nextEntryNumber = timeEntries.length + 1;
 
 function toListItem(entry: TimeEntry): TimeEntryListItem {
   return {
@@ -69,17 +72,79 @@ export function getMyTimesheet({ weekStart }: MyTimesheetParams): Promise<Timesh
   });
 }
 
+/** The entry with the description trimmed, or an ApiError(400) when it breaks a rule. */
+function checkEntry(
+  input: TimeEntryInput,
+  userId: string,
+  entryId?: string,
+): TimeEntryInput | ApiError {
+  const entry = { ...input, description: input.description.trim() };
+  const error = validateTimeEntry(entry, {
+    userId,
+    project: findMockProject(entry.projectId),
+    task: entry.taskId ? findMockTask(entry.taskId) : undefined,
+    today: toIsoDate(new Date()),
+    loggedMinutes: getLoggedMinutes(timeEntries, userId, entry.date, entryId),
+  });
+  return error ? new ApiError(400, error) : entry;
+}
+
+/** The signed-in user's entry, or an ApiError: 404 for an unknown entry, 403 for another user's. */
+function findOwnEntry(id: string, action: "edit" | "delete"): TimeEntry | ApiError {
+  const entry = timeEntries.find((item) => item.id === id);
+  if (!entry) {
+    return new ApiError(404, `Time entry ${id} not found`);
+  }
+  if (entry.userId !== getMockCurrentUser().id) {
+    return new ApiError(403, `You can only ${action} your own time entries.`);
+  }
+  return entry;
+}
+
+/**
+ * Logs time for the signed-in user (POST /timesheets). Like the API: 400 when the entry breaks
+ * a rule from lib/time-entry-rules.ts (e.g. more than 24 h on the day).
+ */
+export function createTimeEntry(input: TimeEntryInput): Promise<TimeEntryListItem> {
+  const userId = getMockCurrentUser().id;
+  const checked = checkEntry(input, userId);
+  if (checked instanceof ApiError) {
+    return mockError(checked);
+  }
+
+  const entry: TimeEntry = { ...checked, id: `te-${nextEntryNumber++}`, userId };
+  timeEntries = [...timeEntries, entry];
+  return mockResponse(toListItem(entry));
+}
+
+/**
+ * Changes one of the signed-in user's entries (PATCH /timesheets/:id). Like the API: 404 for an
+ * unknown entry, 403 for another user's entry, 400 when the changed entry breaks a rule.
+ */
+export function updateTimeEntry(id: string, input: TimeEntryInput): Promise<TimeEntryListItem> {
+  const existing = findOwnEntry(id, "edit");
+  if (existing instanceof ApiError) {
+    return mockError(existing);
+  }
+  // The old version of this entry doesn't count toward the daily limit.
+  const checked = checkEntry(input, existing.userId, existing.id);
+  if (checked instanceof ApiError) {
+    return mockError(checked);
+  }
+
+  const entry: TimeEntry = { ...existing, ...checked };
+  timeEntries = timeEntries.map((item) => (item.id === id ? entry : item));
+  return mockResponse(toListItem(entry));
+}
+
 /**
  * Deletes one of the signed-in user's entries (DELETE /timesheets/:id).
  * Like the API: 404 for an unknown entry, 403 for another user's entry.
  */
 export function deleteTimeEntry(id: string): Promise<void> {
-  const entry = timeEntries.find((item) => item.id === id);
-  if (!entry) {
-    return mockError(new ApiError(404, `Time entry ${id} not found`));
-  }
-  if (entry.userId !== getMockCurrentUser().id) {
-    return mockError(new ApiError(403, "You can only delete your own time entries."));
+  const existing = findOwnEntry(id, "delete");
+  if (existing instanceof ApiError) {
+    return mockError(existing);
   }
 
   timeEntries = timeEntries.filter((item) => item.id !== id);

@@ -120,9 +120,11 @@ Grana `feature/timesheets` · dizajn `07-timesheets.png` · ruta `/timesheets`
 | 2 | Strana `/timesheets` i `WeekPicker`: izbor nedelje (u URL-u) | ✓ | `feat(timesheets): add timesheets page and week picker` |
 | 3 | `TimesheetSummary`: kartice Total Hours, Billable, Non-billable, Entries | ✓ | `feat(timesheets): add timesheet summary cards` |
 | 4 | Bedž Billable / Non-billable (preko `StatusBadge` tonova) | ✓ | `feat(timesheets): add time entry type badge` |
-| 5 | `TimeEntriesTable` (My Entries) sa brisanjem; izmena u koraku 6 | ✓ | `feat(timesheets): add time entries table with delete` |
-| 6 | `TimeEntryDialog`: dodavanje i izmena, validacija (najviše 24 h dnevno, samo projekti na kojima je član, datum unutar perioda projekta) | ☐ | |
-| 7 | Tab Team Overview za project managera | ☐ | |
+| 5 | `TimeEntriesTable` (My Entries) sa brisanjem; izmena u koraku 7 | ✓ | `feat(timesheets): add time entries table with delete` |
+| 6 | Pravila unosa kao čiste funkcije u `lib/time-entry-rules.ts` (član projekta i projekat nije arhiviran, datum u periodu projekta i ne u budućnosti, zadatak iz projekta, trajanje > 0 u celim minutima, najviše 24 h dnevno, opis obavezan do 200 znakova); `createTimeEntry` i `updateTimeEntry`, hook-ovi i Zod šema | ✓ | `feat(timesheets): add time entry service with validation rules` |
+| 7 | `TimeEntryDialog`: dodavanje i izmena unosa, greška servisa u dijalogu | ☐ | |
+| 8 | Tab Team Overview za project managera | ☐ | |
+| 9 | Završetak: pull request i merge u `main` | ☐ | |
 
 ### 1.8 Settings ☐
 Dizajn `09-settings.png` · ruta `/settings`

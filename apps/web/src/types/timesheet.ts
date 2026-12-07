@@ -15,6 +15,12 @@ export interface TimeEntry {
   description: string;
 }
 
+/**
+ * Body of POST /timesheets and PATCH /timesheets/:id. The user is always the signed-in user,
+ * so userId is not sent.
+ */
+export type TimeEntryInput = Omit<TimeEntry, "id" | "userId">;
+
 /** An entry as the API lists it, with the names the table shows. */
 export interface TimeEntryListItem extends TimeEntry {
   projectName: string;
