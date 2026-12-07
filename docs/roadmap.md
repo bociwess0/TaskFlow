@@ -118,7 +118,7 @@ Grana `feature/timesheets` · dizajn `07-timesheets.png` · ruta `/timesheets`
 |---|---|---|---|
 | 1 | Podaci: tipovi `TimeEntry` i `TimesheetWeek`, mock po nedeljama, `getMyTimesheet({ weekStart })`, `useMyTimesheet`, `lib/dates.ts` i `formatDuration` | ✓ | `feat(timesheets): add time entry types and mock service` |
 | 2 | Strana `/timesheets` i `WeekPicker`: izbor nedelje (u URL-u) | ✓ | `feat(timesheets): add timesheets page and week picker` |
-| 3 | Kartice: Total Hours, Billable, Non-billable, Entries | ☐ | |
+| 3 | `TimesheetSummary`: kartice Total Hours, Billable, Non-billable, Entries | ✓ | `feat(timesheets): add timesheet summary cards` |
 | 4 | Bedž Billable / Non-billable (preko `StatusBadge` tonova) | ☐ | |
 | 5 | `TimeEntriesTable` (My Entries) sa izmenom i brisanjem | ☐ | |
 | 6 | `TimeEntryDialog`: dodavanje i izmena, validacija (najviše 24 h dnevno, samo projekti na kojima je član, datum unutar perioda projekta) | ☐ | |
@@ -196,6 +196,7 @@ Razbija se na korake kad dođemo do nje.
 - **Kanban:** dizajn za istu vrstu posla koristi labele „dev“ i „development“. Koristi se samo „development“.
 - **Team:** broj projekata na dizajnu (npr. Bogdan 5) ne odgovara mock projektima. Broj se računa iz članstva u projektima (bez arhiviranih), pa se razlikuje od dizajna. Ivan (Project Manager) i pozvani korisnik nisu na dizajnu, a u mock-u jesu.
 - **Timesheets:** izabrana je nedelja 16–22. septembar, a tabela ima unose i van nje (21–23. septembar). Prikazuju se samo unosi iz izabrane nedelje.
+- **Timesheets:** kartice sa zbirom na dizajnu nemaju ikonice. Kao na Resources, koristi se zajednički `StatCard` sa ikonicom u boji tona: Total plava (`info`), Billable zelena, Non-billable narandžasta (kao bedževi tipa rada), Entries ljubičasta (`highlight`).
 
 ## Za kasnije
 

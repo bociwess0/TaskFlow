@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
+import {
+  TimesheetSummary,
+  TimesheetSummarySkeleton,
+} from "@/features/timesheets/components/timesheet-summary";
 import { WeekPicker, WeekPickerSkeleton } from "@/features/timesheets/components/week-picker";
 
 export const metadata: Metadata = {
@@ -21,6 +25,9 @@ export default function TimesheetsPage() {
           </Suspense>
         }
       />
+      <Suspense fallback={<TimesheetSummarySkeleton />}>
+        <TimesheetSummary />
+      </Suspense>
     </div>
   );
 }
