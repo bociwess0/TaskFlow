@@ -13,6 +13,9 @@ import type {
   TimesheetWeek,
 } from "@/types/timesheet";
 
+/** Entries on the "server"; mutations change this list. */
+let timeEntries: TimeEntry[] = [...mockTimeEntries];
+
 function toListItem(entry: TimeEntry): TimeEntryListItem {
   return {
     ...entry,
@@ -54,7 +57,7 @@ export function getMyTimesheet({ weekStart }: MyTimesheetParams): Promise<Timesh
 
   const weekEnd = toIsoDate(addDays(parseIsoDate(weekStart), 6));
   const userId = getMockCurrentUser().id;
-  const entries = mockTimeEntries
+  const entries = timeEntries
     .filter((entry) => entry.userId === userId && entry.date >= weekStart && entry.date <= weekEnd)
     .sort(compareNewestFirst);
 
@@ -64,4 +67,21 @@ export function getMyTimesheet({ weekStart }: MyTimesheetParams): Promise<Timesh
     entries: entries.map(toListItem),
     summary: getSummary(entries),
   });
+}
+
+/**
+ * Deletes one of the signed-in user's entries (DELETE /timesheets/:id).
+ * Like the API: 404 for an unknown entry, 403 for another user's entry.
+ */
+export function deleteTimeEntry(id: string): Promise<void> {
+  const entry = timeEntries.find((item) => item.id === id);
+  if (!entry) {
+    return mockError(new ApiError(404, `Time entry ${id} not found`));
+  }
+  if (entry.userId !== getMockCurrentUser().id) {
+    return mockError(new ApiError(403, "You can only delete your own time entries."));
+  }
+
+  timeEntries = timeEntries.filter((item) => item.id !== id);
+  return mockResponse(undefined);
 }

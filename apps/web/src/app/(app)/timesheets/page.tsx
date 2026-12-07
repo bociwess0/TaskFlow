@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import {
+  TimeEntriesTable,
+  TimeEntriesTableSkeleton,
+} from "@/features/timesheets/components/time-entries-table";
+import {
   TimesheetSummary,
   TimesheetSummarySkeleton,
 } from "@/features/timesheets/components/timesheet-summary";
@@ -25,8 +29,16 @@ export default function TimesheetsPage() {
           </Suspense>
         }
       />
-      <Suspense fallback={<TimesheetSummarySkeleton />}>
+      <Suspense
+        fallback={
+          <>
+            <TimesheetSummarySkeleton />
+            <TimeEntriesTableSkeleton />
+          </>
+        }
+      >
         <TimesheetSummary />
+        <TimeEntriesTable />
       </Suspense>
     </div>
   );
