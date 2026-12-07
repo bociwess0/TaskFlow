@@ -119,7 +119,7 @@ Grana `feature/timesheets` · dizajn `07-timesheets.png` · ruta `/timesheets`
 | 1 | Podaci: tipovi `TimeEntry` i `TimesheetWeek`, mock po nedeljama, `getMyTimesheet({ weekStart })`, `useMyTimesheet`, `lib/dates.ts` i `formatDuration` | ✓ | `feat(timesheets): add time entry types and mock service` |
 | 2 | Strana `/timesheets` i `WeekPicker`: izbor nedelje (u URL-u) | ✓ | `feat(timesheets): add timesheets page and week picker` |
 | 3 | `TimesheetSummary`: kartice Total Hours, Billable, Non-billable, Entries | ✓ | `feat(timesheets): add timesheet summary cards` |
-| 4 | Bedž Billable / Non-billable (preko `StatusBadge` tonova) | ☐ | |
+| 4 | Bedž Billable / Non-billable (preko `StatusBadge` tonova) | ✓ | `feat(timesheets): add time entry type badge` |
 | 5 | `TimeEntriesTable` (My Entries) sa izmenom i brisanjem | ☐ | |
 | 6 | `TimeEntryDialog`: dodavanje i izmena, validacija (najviše 24 h dnevno, samo projekti na kojima je član, datum unutar perioda projekta) | ☐ | |
 | 7 | Tab Team Overview za project managera | ☐ | |
