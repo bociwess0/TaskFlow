@@ -126,15 +126,18 @@ Grane `feature/timesheets` (PR #6) i `feature/timesheets-team-overview`, spojene
 | 8 | Team Overview: rukovodilac projekta (`managerId`, `lib/project-access.ts`), servis `getTeamTimesheet` (sati po danima, planirano iz alokacije), tab Team Overview sa filterom projekta (`?view=team`, `?project=`) | ✓ | `feat(projects): add project manager to projects`, `feat(timesheets): add team timesheet service`, `feat(timesheets): add team overview tab` |
 | 9 | Završetak: pull request i merge u `main` | ✓ | PR #6, `feature/timesheets-team-overview` |
 
-### 1.8 Settings ☐
-Dizajn `09-settings.png` · ruta `/settings`
+### 1.8 Settings ▶
+Grana `feature/settings` · dizajn `09-settings.png` · ruta `/settings`
 
-| # | Korak | Status |
-|---|---|---|
-| 1 | Layout podešavanja: bočni meni (Profile, Account, Notifications, Appearance, Security, Integrations) | ☐ |
-| 2 | `ProfileForm` (React Hook Form + Zod) i Upload Photo | ☐ |
-| 3 | Ostali tabovi, po jedan u koraku | ☐ |
-| 4 | Organization (samo admin): pragovi za statuse zauzetosti, uključivanje registracije | ☐ |
+| # | Korak | Status | Commit |
+|---|---|---|---|
+| 1 | Layout podešavanja: rute `/settings/*` sa zajedničkim layout-om, meni sa ikonicama (na mobilnom horizontalna traka), `/settings` → `/settings/profile`, Organization samo za admina | ✓ | `feat(settings): add settings layout and navigation` |
+| 2 | Profile: `getProfile` / `updateProfile`, `ProfileForm` (ime, pozicija, bio do 300 znakova), Upload Photo (JPG, PNG, WebP do 2 MB, uklanjanje) | ☐ | |
+| 3 | Account: promena e-mail adrese uz trenutnu lozinku (409 zauzet e-mail, 400 pogrešna lozinka) | ☐ | |
+| 4 | Notifications: In-app i Email po događaju, Overallocation alerts samo za admina i PM-a | ☐ | |
+| 5 | Security: promena lozinke, pravila kao čista funkcija u `lib` | ☐ | |
+| 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ☐ | |
+| 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ☐ | |
 
 ### 1.9 Prijava i auth strane ☐
 Dizajn `01-login.png` · rute u grupi `(auth)`
