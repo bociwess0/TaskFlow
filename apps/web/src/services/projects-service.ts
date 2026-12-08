@@ -17,6 +17,7 @@ const projects: Project[] = [
     icon: "shopping-cart",
     color: "success",
     members: [mockUsers.ana, mockUsers.marko, mockUsers.jelena, mockUsers.nikola, mockUsers.sara],
+    managerId: mockUsers.bogdan.id,
     createdAt: dateFromToday(-30),
   },
   {
@@ -30,6 +31,7 @@ const projects: Project[] = [
     icon: "smartphone",
     color: "primary",
     members: [mockUsers.marko, mockUsers.sara, mockUsers.ivan, mockUsers.bogdan],
+    managerId: mockUsers.ivan.id,
     createdAt: dateFromToday(-60),
   },
   {
@@ -43,6 +45,7 @@ const projects: Project[] = [
     icon: "wrench",
     color: "neutral",
     members: [mockUsers.nikola, mockUsers.ivan, mockUsers.bogdan],
+    managerId: mockUsers.ivan.id,
     createdAt: dateFromToday(-4),
   },
   {
@@ -56,6 +59,7 @@ const projects: Project[] = [
     icon: "globe",
     color: "primary",
     members: [mockUsers.jelena, mockUsers.ana],
+    managerId: mockUsers.bogdan.id,
     createdAt: dateFromToday(-130),
   },
   {
@@ -69,6 +73,7 @@ const projects: Project[] = [
     icon: "contact",
     color: "highlight",
     members: [mockUsers.ana, mockUsers.sara],
+    managerId: mockUsers.bogdan.id,
     createdAt: dateFromToday(-45),
   },
   {
@@ -82,6 +87,7 @@ const projects: Project[] = [
     icon: "briefcase",
     color: "primary",
     members: [mockUsers.ivan, mockUsers.marko],
+    managerId: mockUsers.ivan.id,
     createdAt: dateFromToday(-75),
   },
   {
@@ -95,6 +101,7 @@ const projects: Project[] = [
     icon: "globe",
     color: "neutral",
     members: [mockUsers.bogdan, mockUsers.jelena],
+    managerId: mockUsers.bogdan.id,
     createdAt: dateFromToday(-420),
   },
 ];
