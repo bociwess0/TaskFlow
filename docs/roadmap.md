@@ -136,7 +136,7 @@ Grana `feature/settings` · dizajn `09-settings.png` · ruta `/settings`
 | 3 | Account: promena e-mail adrese uz trenutnu lozinku (409 zauzet e-mail, 400 pogrešna lozinka) | ✓ | `feat(settings): add account settings` |
 | 4 | Notifications: In-app i Email po događaju, Overallocation alerts samo za admina i PM-a | ✓ | `feat(settings): add notification settings` |
 | 5 | Security: promena lozinke, pravila kao čista funkcija u `lib` | ✓ | `feat(settings): add password change` |
-| 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ☐ | |
+| 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ✓ | `feat(settings): add appearance and integrations pages` |
 | 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ☐ | |
 
 ### 1.9 Prijava i auth strane ☐
@@ -240,3 +240,4 @@ Razbija se na korake kad dođemo do nje.
 - Mock korisnici su na jednom mestu (`services/mock/user-store.ts`), pa se izmena profila vidi u sidebar-u, header-u i Team tabeli. Članovi projekata (`project.members`) i autori aktivnosti su još kopije imena iz `mockUsers`, pa se tamo i dalje vidi staro ime; API će ih spajati sa tabelom korisnika.
 - Mock lozinka prijavljenog korisnika je `taskflow123` (`MOCK_PASSWORD` u `services/auth-service.ts`); posle promene u Security važi nova, dok se stranica ne osveži. Pravi API proverava heš lozinke, a promenu e-mail adrese treba potvrditi linkom na novu adresu.
 - Podešavanja notifikacija se zasad samo čuvaju. Kad bude postojao modul notifikacija (NestJS + Socket.IO), treba ih poštovati pri slanju (in-app i e-mail), a nedeljni pregled traži zakazani posao.
+- Appearance: izbor teme se ne čuva, jer v1 ima samo svetlu temu. Kad dođe tamna tema, izbor treba čuvati po korisniku (npr. u podešavanjima profila) i primeniti ga pre prvog prikaza stranice.

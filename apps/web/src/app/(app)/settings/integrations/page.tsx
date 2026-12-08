@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { SettingsCard } from "@/features/settings/components/settings-card";
+import { IntegrationsSettings } from "@/features/settings/components/integrations-settings";
 
 export const metadata: Metadata = {
   title: "Integrations",
 };
 
 export default function IntegrationsSettingsPage() {
-  return <SettingsCard title="Integrations" />;
+  return <IntegrationsSettings />;
 }
