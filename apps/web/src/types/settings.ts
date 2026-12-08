@@ -21,3 +21,19 @@ export interface ChangeEmailInput {
   /** Confirms that the signed-in person owns the account. */
   currentPassword: string;
 }
+
+export type NotificationEvent =
+  "TASK_ASSIGNED" | "TASK_COMMENT" | "DEADLINE_UPCOMING" | "OVERALLOCATION" | "WEEKLY_SUMMARY";
+
+/** Whether the user gets one kind of notification in the app and by e-mail. */
+export interface NotificationPreference {
+  event: NotificationEvent;
+  inApp: boolean;
+  email: boolean;
+}
+
+/**
+ * GET and PUT /settings/notifications: one preference per event available to the user's role,
+ * in the order of NOTIFICATION_EVENTS.
+ */
+export type NotificationPreferences = NotificationPreference[];

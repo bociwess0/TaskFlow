@@ -1,11 +1,22 @@
 import { checkNewEmail } from "@/lib/account-rules";
+import {
+  checkNotificationPreferences,
+  getAvailableNotificationEvents,
+  getDefaultNotificationPreferences,
+} from "@/lib/notification-preferences";
 import { checkAvatarDataUrl, checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser, isMockPasswordCorrect } from "@/services/auth-service";
 import { saveStoredUser } from "@/services/mock/user-store";
 import { mockError, mockResponse } from "@/services/mock-response";
 import { isEmailTaken } from "@/services/team-service";
-import type { ChangeEmailInput, Profile, UpdateProfileInput } from "@/types/settings";
+import type {
+  ChangeEmailInput,
+  NotificationPreference,
+  NotificationPreferences,
+  Profile,
+  UpdateProfileInput,
+} from "@/types/settings";
 import type { User } from "@/types/user";
 
 function toProfile(user: User): Profile {
@@ -71,4 +82,41 @@ export function changeEmail({ newEmail, currentPassword }: ChangeEmailInput): Pr
   const updated: User = { ...user, email };
   saveStoredUser(updated);
   return mockResponse(toProfile(updated));
+}
+
+/** Saved notification preferences by user id; users who never saved one get the defaults. */
+const notificationPreferences = new Map<string, NotificationPreference[]>();
+
+/**
+ * The signed-in user's preferences for the events available to their role
+ * (GET /settings/notifications).
+ */
+export function getNotificationPreferences(): Promise<NotificationPreferences> {
+  const user = getMockCurrentUser();
+  const saved = notificationPreferences.get(user.id) ?? [];
+  // Start from the defaults, so a newly available event (e.g. after a role change) is listed.
+  const preferences = getDefaultNotificationPreferences(user.role).map(
+    (preference) => saved.find((item) => item.event === preference.event) ?? preference,
+  );
+  return mockResponse(preferences);
+}
+
+/**
+ * Saves the signed-in user's notification preferences (PUT /settings/notifications).
+ * Like the API: 400 for an event not available to the role (Overallocation alerts for a team
+ * member) or an event listed twice.
+ */
+export function updateNotificationPreferences(
+  preferences: NotificationPreferences,
+): Promise<NotificationPreferences> {
+  const user = getMockCurrentUser();
+  const error = checkNotificationPreferences(preferences, user.role);
+  if (error) {
+    return mockError(new ApiError(400, error));
+  }
+
+  const available = getAvailableNotificationEvents(user.role);
+  const ordered = available.flatMap((event) => preferences.filter((item) => item.event === event));
+  notificationPreferences.set(user.id, ordered);
+  return getNotificationPreferences();
 }

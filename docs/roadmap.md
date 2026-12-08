@@ -134,7 +134,7 @@ Grana `feature/settings` · dizajn `09-settings.png` · ruta `/settings`
 | 1 | Layout podešavanja: rute `/settings/*` sa zajedničkim layout-om, meni sa ikonicama (na mobilnom horizontalna traka), `/settings` → `/settings/profile`, Organization samo za admina | ✓ | `feat(settings): add settings layout and navigation` |
 | 2 | Profile: `getProfile` / `updateProfile`, `ProfileForm` (ime, pozicija, bio do 300 znakova), Upload Photo (JPG, PNG, WebP do 2 MB, uklanjanje) | ✓ | `feat(settings): add profile settings` |
 | 3 | Account: promena e-mail adrese uz trenutnu lozinku (409 zauzet e-mail, 400 pogrešna lozinka) | ✓ | `feat(settings): add account settings` |
-| 4 | Notifications: In-app i Email po događaju, Overallocation alerts samo za admina i PM-a | ☐ | |
+| 4 | Notifications: In-app i Email po događaju, Overallocation alerts samo za admina i PM-a | ✓ | `feat(settings): add notification settings` |
 | 5 | Security: promena lozinke, pravila kao čista funkcija u `lib` | ☐ | |
 | 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ☐ | |
 | 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ☐ | |
@@ -203,6 +203,7 @@ Razbija se na korake kad dođemo do nje.
 - **Timesheets:** izabrana je nedelja 16–22. septembar, a tabela ima unose i van nje (21–23. septembar). Prikazuju se samo unosi iz izabrane nedelje.
 - **Timesheets:** kartice sa zbirom na dizajnu nemaju ikonice. Kao na Resources, koristi se zajednički `StatCard` sa ikonicom u boji tona: Total plava (`info`), Billable zelena, Non-billable narandžasta (kao bedževi tipa rada), Entries ljubičasta (`highlight`).
 - **Timesheets:** dizajn prikazuje samo naziv taba Team Overview, bez sadržaja. Tabela je po uzoru na Team View sa Resources: član, sati po danima (pon–ned), ukupno i planirano. Kartice iznad tabova prate izabrani tab. Član tima vidi samo tab My Entries.
+- **Settings:** dizajn ne prikazuje strane osim Profile. Ostale strane prate isti raspored (kartica sa naslovom). Notifications ima tabelu događaja sa prekidačima In-app i Email i čuva se dugmetom „Save Changes“ (kao Profile), a ne posle svakog prekidača. Podrazumevano su uključena oba kanala za sve događaje.
 
 ## Za kasnije
 
@@ -238,3 +239,4 @@ Razbija se na korake kad dođemo do nje.
 - Fotografija profila se u mock-u čuva kao data URL na korisniku. Pravi API treba da prima fajl (npr. `POST /settings/profile/photo`), proveri tip i veličinu (JPG, PNG, WebP do 2 MB, ista pravila kao `lib/profile-rules.ts`) i čuva ga u skladištu fajlova, a na korisniku samo URL.
 - Mock korisnici su na jednom mestu (`services/mock/user-store.ts`), pa se izmena profila vidi u sidebar-u, header-u i Team tabeli. Članovi projekata (`project.members`) i autori aktivnosti su još kopije imena iz `mockUsers`, pa se tamo i dalje vidi staro ime; API će ih spajati sa tabelom korisnika.
 - Mock lozinka prijavljenog korisnika je `taskflow123` (`MOCK_PASSWORD` u `services/auth-service.ts`); posle promene u Security važi nova, dok se stranica ne osveži. Pravi API proverava heš lozinke, a promenu e-mail adrese treba potvrditi linkom na novu adresu.
+- Podešavanja notifikacija se zasad samo čuvaju. Kad bude postojao modul notifikacija (NestJS + Socket.IO), treba ih poštovati pri slanju (in-app i e-mail), a nedeljni pregled traži zakazani posao.

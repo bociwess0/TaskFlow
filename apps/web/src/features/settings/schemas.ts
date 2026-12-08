@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkNewEmail } from "@/lib/account-rules";
+import { NOTIFICATION_EVENTS } from "@/lib/notification-preferences";
 import { checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
 import type { Profile, UpdateProfileInput } from "@/types/settings";
 
@@ -50,3 +51,11 @@ export function getChangeEmailSchema(currentEmail: string) {
 export type ChangeEmailFormValues = z.infer<ReturnType<typeof getChangeEmailSchema>>;
 
 export const CHANGE_EMAIL_DEFAULTS: ChangeEmailFormValues = { newEmail: "", currentPassword: "" };
+
+export const notificationPreferencesSchema = z.object({
+  preferences: z.array(
+    z.object({ event: z.enum(NOTIFICATION_EVENTS), inApp: z.boolean(), email: z.boolean() }),
+  ),
+});
+
+export type NotificationPreferencesFormValues = z.infer<typeof notificationPreferencesSchema>;
