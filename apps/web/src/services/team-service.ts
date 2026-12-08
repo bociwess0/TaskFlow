@@ -1,7 +1,13 @@
 import { WEEKLY_CAPACITY_MAX, WEEKLY_CAPACITY_MIN } from "@/lib/weekly-capacity";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
-import { DEFAULT_WEEKLY_CAPACITY, mockUserRecords } from "@/services/mock/users";
+import {
+  addStoredUser,
+  findStoredUser,
+  listStoredUsers,
+  saveStoredUser,
+} from "@/services/mock/user-store";
+import { DEFAULT_WEEKLY_CAPACITY } from "@/services/mock/users";
 import { mockError, mockResponse } from "@/services/mock-response";
 import { listMockProjects } from "@/services/projects-service";
 import type {
@@ -13,8 +19,7 @@ import type {
 } from "@/types/team";
 import type { User } from "@/types/user";
 
-let users: User[] = Object.values(mockUserRecords);
-let nextUserNumber = users.length + 1;
+let nextUserNumber = listStoredUsers().length + 1;
 
 /** Counts on the "server" like the API will: archived projects don't count. */
 function countProjects(userId: string): number {
@@ -32,7 +37,7 @@ function toTeamMember(user: User): TeamMember {
 export function getTeamMembers({ q, role }: TeamMemberListParams = {}): Promise<TeamMember[]> {
   const search = q?.trim().toLowerCase();
 
-  const result = users
+  const result = listStoredUsers()
     .filter((user) => !role || user.role === role)
     .filter(
       (user) =>
@@ -57,7 +62,7 @@ export function inviteMember({
   jobTitle,
 }: InviteMemberInput): Promise<TeamMember> {
   const normalizedEmail = email.trim().toLowerCase();
-  if (users.some((user) => user.email.toLowerCase() === normalizedEmail)) {
+  if (isEmailTaken(normalizedEmail)) {
     return mockError(new ApiError(409, "A member with this email already exists."));
   }
 
@@ -70,7 +75,7 @@ export function inviteMember({
     status: "INVITED",
     weeklyCapacity: DEFAULT_WEEKLY_CAPACITY,
   };
-  users = [...users, user];
+  addStoredUser(user);
 
   return mockResponse(toTeamMember(user));
 }
@@ -78,14 +83,14 @@ export function inviteMember({
 /** True when the user is the only active Admin, so they must stay an active Admin. */
 function isLastActiveAdmin(user: User): boolean {
   if (user.role !== "ADMIN" || user.status !== "ACTIVE") return false;
-  return !users.some(
+  return !listStoredUsers().some(
     (other) => other.id !== user.id && other.role === "ADMIN" && other.status === "ACTIVE",
   );
 }
 
 /** Applies a change to a stored user and returns it as a team member. */
 function saveUser(updated: User): Promise<TeamMember> {
-  users = users.map((user) => (user.id === updated.id ? updated : user));
+  saveStoredUser(updated);
   return mockResponse(toTeamMember(updated));
 }
 
@@ -100,7 +105,7 @@ export function updateMember({
   jobTitle,
   weeklyCapacity,
 }: UpdateMemberInput): Promise<TeamMember> {
-  const user = users.find((item) => item.id === userId);
+  const user = findStoredUser(userId);
   if (!user) {
     return mockError(new ApiError(404, `Member ${userId} not found`));
   }
@@ -134,7 +139,7 @@ export function updateMember({
  * separately), deactivating your own account, or deactivating the last active Admin.
  */
 export function setMemberStatus({ userId, status }: SetMemberStatusInput): Promise<TeamMember> {
-  const user = users.find((item) => item.id === userId);
+  const user = findStoredUser(userId);
   if (!user) {
     return mockError(new ApiError(404, `Member ${userId} not found`));
   }
@@ -157,5 +162,16 @@ export function setMemberStatus({ userId, status }: SetMemberStatusInput): Promi
 
 /** For other mock services that need the current users (e.g. resources). */
 export function listMockUsers(): User[] {
-  return users;
+  return listStoredUsers();
+}
+
+/**
+ * True when a user (other than exceptUserId) already has the e-mail, case-insensitive.
+ * The same rule for invitations and for changing your own e-mail.
+ */
+export function isEmailTaken(email: string, exceptUserId?: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  return listStoredUsers().some(
+    (user) => user.id !== exceptUserId && user.email.toLowerCase() === normalized,
+  );
 }

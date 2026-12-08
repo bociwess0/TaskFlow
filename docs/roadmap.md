@@ -132,7 +132,7 @@ Grana `feature/settings` · dizajn `09-settings.png` · ruta `/settings`
 | # | Korak | Status | Commit |
 |---|---|---|---|
 | 1 | Layout podešavanja: rute `/settings/*` sa zajedničkim layout-om, meni sa ikonicama (na mobilnom horizontalna traka), `/settings` → `/settings/profile`, Organization samo za admina | ✓ | `feat(settings): add settings layout and navigation` |
-| 2 | Profile: `getProfile` / `updateProfile`, `ProfileForm` (ime, pozicija, bio do 300 znakova), Upload Photo (JPG, PNG, WebP do 2 MB, uklanjanje) | ☐ | |
+| 2 | Profile: `getProfile` / `updateProfile`, `ProfileForm` (ime, pozicija, bio do 300 znakova), Upload Photo (JPG, PNG, WebP do 2 MB, uklanjanje) | ✓ | `feat(settings): add profile settings` |
 | 3 | Account: promena e-mail adrese uz trenutnu lozinku (409 zauzet e-mail, 400 pogrešna lozinka) | ☐ | |
 | 4 | Notifications: In-app i Email po događaju, Overallocation alerts samo za admina i PM-a | ☐ | |
 | 5 | Security: promena lozinke, pravila kao čista funkcija u `lib` | ☐ | |
@@ -235,3 +235,5 @@ Razbija se na korake kad dođemo do nje.
 - „Hours This Week“ na Dashboard-u je zasad fiksan broj u mock-u. Treba da dolazi iz timesheet-a.
 - Projekat ima rukovodioca (`managerId`, korisnik sa ulogom ADMIN ili PROJECT_MANAGER). Rukovodilac ne mora da bude član projekta niti da ima alokaciju na njemu (npr. Bogdan vodi E-commerce Platform, a nije na njemu angažovan). Polje treba dodati u Prisma šemu (`Project.managerId`), a API proverava vođenje projekta preko `ProjectAccessGuard`.
 - Team Overview (`GET /timesheets/team`): obim su projekti koje korisnik vodi (admin sve), bez arhiviranih. Broje se samo sati na tim projektima, a planirano je nedeljni kapacitet × alokacija na tim projektima u toj nedelji. Redovi su članovi tih projekata; rukovodilac koji nije član nije u tabeli. API treba da proverava ista pravila (403 za člana tima i za projekat koji korisnik ne vodi, 404 za nepoznat projekat).
+- Fotografija profila se u mock-u čuva kao data URL na korisniku. Pravi API treba da prima fajl (npr. `POST /settings/profile/photo`), proveri tip i veličinu (JPG, PNG, WebP do 2 MB, ista pravila kao `lib/profile-rules.ts`) i čuva ga u skladištu fajlova, a na korisniku samo URL.
+- Mock korisnici su na jednom mestu (`services/mock/user-store.ts`), pa se izmena profila vidi u sidebar-u, header-u i Team tabeli. Članovi projekata (`project.members`) i autori aktivnosti su još kopije imena iz `mockUsers`, pa se tamo i dalje vidi staro ime; API će ih spajati sa tabelom korisnika.
