@@ -7,6 +7,9 @@ export const timesheetKeys = {
   all: ["timesheets"] as const,
   myWeeks: () => [...timesheetKeys.all, "me"] as const,
   myWeek: (weekStart: string) => [...timesheetKeys.myWeeks(), { weekStart }] as const,
+  teamWeeks: () => [...timesheetKeys.all, "team"] as const,
+  teamWeek: (weekStart: string, projectId?: string) =>
+    [...timesheetKeys.teamWeeks(), { weekStart, projectId }] as const,
 };
 
 /** The signed-in user's timesheet for the week that starts on `weekStart` (a Monday). */

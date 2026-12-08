@@ -123,7 +123,7 @@ Grane `feature/timesheets` (PR #6) i `feature/timesheets-team-overview` · dizaj
 | 5 | `TimeEntriesTable` (My Entries) sa brisanjem; izmena u koraku 7 | ✓ | `feat(timesheets): add time entries table with delete` |
 | 6 | Pravila unosa kao čiste funkcije u `lib/time-entry-rules.ts` (član projekta i projekat nije arhiviran, datum u periodu projekta i ne u budućnosti, zadatak iz projekta, trajanje > 0 u celim minutima, u koracima od 15 minuta, najviše 24 h dnevno, opis obavezan do 200 znakova); `createTimeEntry` i `updateTimeEntry`, hook-ovi i Zod šema | ✓ | `feat(timesheets): add time entry service with validation rules` |
 | 7 | `TimeEntryDialog`: dodavanje i izmena unosa, greška servisa u dijalogu | ✓ | `feat(timesheets): add time entry dialog` |
-| 8 | Team Overview: rukovodilac projekta (`managerId`, `lib/project-access.ts`), servis `getTeamTimesheet` (sati po danima, planirano iz alokacije), tab Team Overview sa filterom projekta (`?view=team`, `?project=`) | ☐ | `feat(projects): add project manager to projects` |
+| 8 | Team Overview: rukovodilac projekta (`managerId`, `lib/project-access.ts`), servis `getTeamTimesheet` (sati po danima, planirano iz alokacije), tab Team Overview sa filterom projekta (`?view=team`, `?project=`) | ☐ | `feat(projects): add project manager to projects`, `feat(timesheets): add team timesheet service` |
 | 9 | Završetak: pull request i merge u `main` | ☐ | |
 
 ### 1.8 Settings ☐
