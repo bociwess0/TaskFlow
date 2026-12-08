@@ -8,6 +8,7 @@ import {
 import { ApiError } from "@/services/api-error";
 import { mockAllocations } from "@/services/mock/allocations";
 import { mockError, mockResponse } from "@/services/mock-response";
+import { getMockUtilizationThresholds } from "@/services/organization-service";
 import {
   addMockProjectMember,
   findMockProject,
@@ -58,7 +59,8 @@ function getMemberUtilization(user: User, range: DateRange): MemberUtilization {
       weeklyCapacity: user.weeklyCapacity,
     },
     totalAllocation,
-    status: getUtilizationStatus(totalAllocation),
+    // Thresholds from organization settings (admin), 50% and 100% by default.
+    status: getUtilizationStatus(totalAllocation, getMockUtilizationThresholds()),
     // Hours with one decimal, e.g. 40 h × 45% = 18 h.
     plannedHours: Math.round((user.weeklyCapacity * totalAllocation) / 10) / 10,
     projectCount: new Set(counted.map((allocation) => allocation.projectId)).size,
@@ -194,7 +196,7 @@ export function checkAllocation(input: CreateAllocationInput): Promise<Allocatio
     currentAllocations: toProjectAllocations(counted),
     currentTotal,
     newTotal,
-    newStatus: getUtilizationStatus(newTotal),
+    newStatus: getUtilizationStatus(newTotal, getMockUtilizationThresholds()),
   });
 }
 

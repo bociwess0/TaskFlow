@@ -137,7 +137,7 @@ Grana `feature/settings` · dizajn `09-settings.png` · ruta `/settings`
 | 4 | Notifications: In-app i Email po događaju, Overallocation alerts samo za admina i PM-a | ✓ | `feat(settings): add notification settings` |
 | 5 | Security: promena lozinke, pravila kao čista funkcija u `lib` | ✓ | `feat(settings): add password change` |
 | 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ✓ | `feat(settings): add appearance and integrations pages` |
-| 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ☐ | |
+| 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ✓ | `feat(settings): add organization settings` |
 
 ### 1.9 Prijava i auth strane ☐
 Dizajn `01-login.png` · rute u grupi `(auth)`
@@ -231,7 +231,7 @@ Razbija se na korake kad dođemo do nje.
 - Kartica Utilization Rate za sada prikazuje prosečnu planiranu alokaciju. Kad stignu Timesheets, treba da prikazuje stvarnu iskorišćenost (evidentirani sati ÷ kapacitet).
 - Dodela člana projektu: backend mora da proveri ista pravila kao mock `createAllocation` (409 ako je član već na projektu; 400 za neaktivnog člana, projekat koji nije PLANNING / IN_PROGRESS, procenat van 1–100, kraj pre početka i period van perioda projekta) i da sme samo Admin ili PM tog projekta. Preopterećenje se ne odbija, samo se upozorava.
 - Po specifikaciji je jedna alokacija po članu i projektu (ProjectMember). Ako zatreba više perioda na istom projektu (npr. 50% u oktobru, 30% u novembru), to traži poseban model (npr. `AllocationPeriod`). Project View već uzima vrh nedeljnog zbira, pa bi i tada bio tačan.
-- Pragovi statusa zauzetosti su zasad podrazumevani (50% i 100%). Treba ih čitati iz podešavanja organizacije (korak 1.8/4).
+- Pragovi statusa zauzetosti dolaze iz podešavanja organizacije (`services/organization-service.ts`, podrazumevano 50% i 100%). API ih čuva u bazi i prosleđuje .NET servisu pri proračunu, sa istim pravilima kao `lib/organization-rules.ts`.
 - Trajanje unosa vremena se čuva u minutima (ceo broj), pa tako treba i u Prisma šemi (`TimeEntry.minutes`), a ne kao decimalni sati.
 - „Hours This Week“ na Dashboard-u je zasad fiksan broj u mock-u. Treba da dolazi iz timesheet-a.
 - Projekat ima rukovodioca (`managerId`, korisnik sa ulogom ADMIN ili PROJECT_MANAGER). Rukovodilac ne mora da bude član projekta niti da ima alokaciju na njemu (npr. Bogdan vodi E-commerce Platform, a nije na njemu angažovan). Polje treba dodati u Prisma šemu (`Project.managerId`), a API proverava vođenje projekta preko `ProjectAccessGuard`.
@@ -241,3 +241,4 @@ Razbija se na korake kad dođemo do nje.
 - Mock lozinka prijavljenog korisnika je `taskflow123` (`MOCK_PASSWORD` u `services/auth-service.ts`); posle promene u Security važi nova, dok se stranica ne osveži. Pravi API proverava heš lozinke, a promenu e-mail adrese treba potvrditi linkom na novu adresu.
 - Podešavanja notifikacija se zasad samo čuvaju. Kad bude postojao modul notifikacija (NestJS + Socket.IO), treba ih poštovati pri slanju (in-app i e-mail), a nedeljni pregled traži zakazani posao.
 - Appearance: izbor teme se ne čuva, jer v1 ima samo svetlu temu. Kad dođe tamna tema, izbor treba čuvati po korisniku (npr. u podešavanjima profila) i primeniti ga pre prvog prikaza stranice.
+- `allowRegistration` se zasad samo čuva. Strana za registraciju (1.9) treba da se prikazuje i radi samo kad je uključena, a API da odbije registraciju kad nije.

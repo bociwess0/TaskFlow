@@ -1,3 +1,4 @@
+import type { UtilizationThresholds } from "@/types/resource";
 import type { User } from "@/types/user";
 
 /** The signed-in user's profile (GET /settings/profile). */
@@ -42,4 +43,12 @@ export type NotificationPreferences = NotificationPreference[];
 export interface ChangePasswordInput {
   currentPassword: string;
   newPassword: string;
+}
+
+/** Organization settings, admin only (GET and PUT /settings/organization). */
+export interface OrganizationSettings {
+  /** Boundaries of the utilization statuses (Available, Active, Overallocated). */
+  thresholds: UtilizationThresholds;
+  /** Whether people can create an account themselves, without an invitation. */
+  allowRegistration: boolean;
 }

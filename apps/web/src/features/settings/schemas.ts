@@ -1,9 +1,14 @@
 import { z } from "zod";
 import { checkNewEmail } from "@/lib/account-rules";
+import {
+  checkAvailableThreshold,
+  checkOverallocatedThreshold,
+  checkThresholdOrder,
+} from "@/lib/organization-rules";
 import { NOTIFICATION_EVENTS } from "@/lib/notification-preferences";
 import { checkNewPassword, checkPasswordConfirmation } from "@/lib/password-rules";
 import { checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
-import type { Profile, UpdateProfileInput } from "@/types/settings";
+import type { OrganizationSettings, Profile, UpdateProfileInput } from "@/types/settings";
 
 /** Turns a rule from lib (message or null) into a Zod check, so the form and service agree. */
 function fromRule(check: (value: string) => string | null) {
@@ -85,3 +90,52 @@ export const CHANGE_PASSWORD_DEFAULTS: ChangePasswordFormValues = {
   newPassword: "",
   confirmPassword: "",
 };
+
+/** Values are kept as the inputs give them (thresholds are strings); onSubmit converts them. */
+export const organizationSettingsSchema = z
+  .object({
+    available: z.string().trim().min(1, "Enter a percentage."),
+    overallocated: z.string().trim().min(1, "Enter a percentage."),
+    allowRegistration: z.boolean(),
+  })
+  .superRefine((values, context) => {
+    const available = Number(values.available);
+    const overallocated = Number(values.overallocated);
+    const availableError = checkAvailableThreshold(available);
+    const overallocatedError = checkOverallocatedThreshold(overallocated);
+    if (availableError) {
+      context.addIssue({ code: "custom", message: availableError, path: ["available"] });
+    }
+    if (overallocatedError) {
+      context.addIssue({ code: "custom", message: overallocatedError, path: ["overallocated"] });
+    }
+    const orderError =
+      !availableError && !overallocatedError && checkThresholdOrder({ available, overallocated });
+    if (orderError) {
+      context.addIssue({ code: "custom", message: orderError, path: ["overallocated"] });
+    }
+  });
+
+export type OrganizationSettingsFormValues = z.infer<typeof organizationSettingsSchema>;
+
+export function getOrganizationDefaults(
+  settings: OrganizationSettings,
+): OrganizationSettingsFormValues {
+  return {
+    available: String(settings.thresholds.available),
+    overallocated: String(settings.thresholds.overallocated),
+    allowRegistration: settings.allowRegistration,
+  };
+}
+
+export function toOrganizationSettings(
+  values: OrganizationSettingsFormValues,
+): OrganizationSettings {
+  return {
+    thresholds: {
+      available: Number(values.available),
+      overallocated: Number(values.overallocated),
+    },
+    allowRegistration: values.allowRegistration,
+  };
+}
