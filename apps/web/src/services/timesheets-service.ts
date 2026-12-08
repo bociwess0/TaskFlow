@@ -1,5 +1,5 @@
 import { addDays, getWeekStart, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
-import { getManagedProjects } from "@/lib/project-access";
+import { canSeeTeamTimesheets, getManagedProjects } from "@/lib/project-access";
 import { getLoggedMinutes, validateTimeEntry } from "@/lib/time-entry-rules";
 import { getTotalAllocation } from "@/lib/utilization";
 import { ApiError } from "@/services/api-error";
@@ -104,7 +104,7 @@ export function getTeamTimesheet({
     return mockError(new ApiError(400, WEEK_START_ERROR));
   }
   const user = getMockCurrentUser();
-  if (user.role === "TEAM_MEMBER") {
+  if (!canSeeTeamTimesheets(user)) {
     return mockError(
       new ApiError(403, "Only admins and project managers can see team timesheets."),
     );

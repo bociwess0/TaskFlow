@@ -123,7 +123,7 @@ Grane `feature/timesheets` (PR #6) i `feature/timesheets-team-overview` · dizaj
 | 5 | `TimeEntriesTable` (My Entries) sa brisanjem; izmena u koraku 7 | ✓ | `feat(timesheets): add time entries table with delete` |
 | 6 | Pravila unosa kao čiste funkcije u `lib/time-entry-rules.ts` (član projekta i projekat nije arhiviran, datum u periodu projekta i ne u budućnosti, zadatak iz projekta, trajanje > 0 u celim minutima, u koracima od 15 minuta, najviše 24 h dnevno, opis obavezan do 200 znakova); `createTimeEntry` i `updateTimeEntry`, hook-ovi i Zod šema | ✓ | `feat(timesheets): add time entry service with validation rules` |
 | 7 | `TimeEntryDialog`: dodavanje i izmena unosa, greška servisa u dijalogu | ✓ | `feat(timesheets): add time entry dialog` |
-| 8 | Team Overview: rukovodilac projekta (`managerId`, `lib/project-access.ts`), servis `getTeamTimesheet` (sati po danima, planirano iz alokacije), tab Team Overview sa filterom projekta (`?view=team`, `?project=`) | ☐ | `feat(projects): add project manager to projects`, `feat(timesheets): add team timesheet service` |
+| 8 | Team Overview: rukovodilac projekta (`managerId`, `lib/project-access.ts`), servis `getTeamTimesheet` (sati po danima, planirano iz alokacije), tab Team Overview sa filterom projekta (`?view=team`, `?project=`) | ✓ | `feat(projects): add project manager to projects`, `feat(timesheets): add team timesheet service`, `feat(timesheets): add team overview tab` |
 | 9 | Završetak: pull request i merge u `main` | ☐ | |
 
 ### 1.8 Settings ☐
@@ -199,6 +199,7 @@ Razbija se na korake kad dođemo do nje.
 - **Team:** broj projekata na dizajnu (npr. Bogdan 5) ne odgovara mock projektima. Broj se računa iz članstva u projektima (bez arhiviranih), pa se razlikuje od dizajna. Ivan (Project Manager) i pozvani korisnik nisu na dizajnu, a u mock-u jesu.
 - **Timesheets:** izabrana je nedelja 16–22. septembar, a tabela ima unose i van nje (21–23. septembar). Prikazuju se samo unosi iz izabrane nedelje.
 - **Timesheets:** kartice sa zbirom na dizajnu nemaju ikonice. Kao na Resources, koristi se zajednički `StatCard` sa ikonicom u boji tona: Total plava (`info`), Billable zelena, Non-billable narandžasta (kao bedževi tipa rada), Entries ljubičasta (`highlight`).
+- **Timesheets:** dizajn prikazuje samo naziv taba Team Overview, bez sadržaja. Tabela je po uzoru na Team View sa Resources: član, sati po danima (pon–ned), ukupno i planirano. Kartice iznad tabova prate izabrani tab. Član tima vidi samo tab My Entries.
 
 ## Za kasnije
 
@@ -230,3 +231,4 @@ Razbija se na korake kad dođemo do nje.
 - Trajanje unosa vremena se čuva u minutima (ceo broj), pa tako treba i u Prisma šemi (`TimeEntry.minutes`), a ne kao decimalni sati.
 - „Hours This Week“ na Dashboard-u je zasad fiksan broj u mock-u. Treba da dolazi iz timesheet-a.
 - Projekat ima rukovodioca (`managerId`, korisnik sa ulogom ADMIN ili PROJECT_MANAGER). Rukovodilac ne mora da bude član projekta niti da ima alokaciju na njemu (npr. Bogdan vodi E-commerce Platform, a nije na njemu angažovan). Polje treba dodati u Prisma šemu (`Project.managerId`), a API proverava vođenje projekta preko `ProjectAccessGuard`.
+- Team Overview (`GET /timesheets/team`): obim su projekti koje korisnik vodi (admin sve), bez arhiviranih. Broje se samo sati na tim projektima, a planirano je nedeljni kapacitet × alokacija na tim projektima u toj nedelji. Redovi su članovi tih projekata; rukovodilac koji nije član nije u tabeli. API treba da proverava ista pravila (403 za člana tima i za projekat koji korisnik ne vodi, 404 za nepoznat projekat).

@@ -19,3 +19,8 @@ export function managesProject(user: AccessUser, project: ManagedProject): boole
 export function getManagedProjects<T extends ManagedProject>(user: AccessUser, projects: T[]): T[] {
   return projects.filter((project) => managesProject(user, project));
 }
+
+/** Team timesheets (Team Overview) are for admins and project managers. */
+export function canSeeTeamTimesheets(user: Pick<User, "role">): boolean {
+  return user.role === "ADMIN" || user.role === "PROJECT_MANAGER";
+}
