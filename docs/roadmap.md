@@ -135,7 +135,7 @@ Grana `feature/settings` · dizajn `09-settings.png` · ruta `/settings`
 | 2 | Profile: `getProfile` / `updateProfile`, `ProfileForm` (ime, pozicija, bio do 300 znakova), Upload Photo (JPG, PNG, WebP do 2 MB, uklanjanje) | ✓ | `feat(settings): add profile settings` |
 | 3 | Account: promena e-mail adrese uz trenutnu lozinku (409 zauzet e-mail, 400 pogrešna lozinka) | ✓ | `feat(settings): add account settings` |
 | 4 | Notifications: In-app i Email po događaju, Overallocation alerts samo za admina i PM-a | ✓ | `feat(settings): add notification settings` |
-| 5 | Security: promena lozinke, pravila kao čista funkcija u `lib` | ☐ | |
+| 5 | Security: promena lozinke, pravila kao čista funkcija u `lib` | ✓ | `feat(settings): add password change` |
 | 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ☐ | |
 | 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ☐ | |
 

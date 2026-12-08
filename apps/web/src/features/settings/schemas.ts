@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { checkNewEmail } from "@/lib/account-rules";
 import { NOTIFICATION_EVENTS } from "@/lib/notification-preferences";
+import { checkNewPassword, checkPasswordConfirmation } from "@/lib/password-rules";
 import { checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
 import type { Profile, UpdateProfileInput } from "@/types/settings";
 
@@ -59,3 +60,28 @@ export const notificationPreferencesSchema = z.object({
 });
 
 export type NotificationPreferencesFormValues = z.infer<typeof notificationPreferencesSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password."),
+    newPassword: z.string(),
+    confirmPassword: z.string(),
+  })
+  .superRefine((values, context) => {
+    const newPasswordError = checkNewPassword(values.newPassword, values.currentPassword);
+    if (newPasswordError) {
+      context.addIssue({ code: "custom", message: newPasswordError, path: ["newPassword"] });
+    }
+    const confirmationError = checkPasswordConfirmation(values.newPassword, values.confirmPassword);
+    if (confirmationError) {
+      context.addIssue({ code: "custom", message: confirmationError, path: ["confirmPassword"] });
+    }
+  });
+
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+
+export const CHANGE_PASSWORD_DEFAULTS: ChangePasswordFormValues = {
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+};

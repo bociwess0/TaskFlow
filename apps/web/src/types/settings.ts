@@ -37,3 +37,9 @@ export interface NotificationPreference {
  * in the order of NOTIFICATION_EVENTS.
  */
 export type NotificationPreferences = NotificationPreference[];
+
+/** Body of PATCH /settings/security/password. */
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}

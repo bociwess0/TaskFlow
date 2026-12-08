@@ -4,14 +4,20 @@ import {
   getAvailableNotificationEvents,
   getDefaultNotificationPreferences,
 } from "@/lib/notification-preferences";
+import { checkNewPassword } from "@/lib/password-rules";
 import { checkAvatarDataUrl, checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
 import { ApiError } from "@/services/api-error";
-import { getMockCurrentUser, isMockPasswordCorrect } from "@/services/auth-service";
+import {
+  getMockCurrentUser,
+  isMockPasswordCorrect,
+  setMockPassword,
+} from "@/services/auth-service";
 import { saveStoredUser } from "@/services/mock/user-store";
 import { mockError, mockResponse } from "@/services/mock-response";
 import { isEmailTaken } from "@/services/team-service";
 import type {
   ChangeEmailInput,
+  ChangePasswordInput,
   NotificationPreference,
   NotificationPreferences,
   Profile,
@@ -119,4 +125,24 @@ export function updateNotificationPreferences(
   const ordered = available.flatMap((event) => preferences.filter((item) => item.event === event));
   notificationPreferences.set(user.id, ordered);
   return getNotificationPreferences();
+}
+
+/**
+ * Changes the signed-in user's password (PATCH /settings/security/password). Like the API: 400
+ * for a wrong current password or a new password that breaks a rule from lib/password-rules.ts.
+ */
+export function changePassword({
+  currentPassword,
+  newPassword,
+}: ChangePasswordInput): Promise<void> {
+  if (!isMockPasswordCorrect(currentPassword)) {
+    return mockError(new ApiError(400, "The current password is incorrect."));
+  }
+  const error = checkNewPassword(newPassword, currentPassword);
+  if (error) {
+    return mockError(new ApiError(400, error));
+  }
+
+  setMockPassword(newPassword);
+  return mockResponse(undefined);
 }
