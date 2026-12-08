@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkNewEmail } from "@/lib/account-rules";
 import { checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
 import type { Profile, UpdateProfileInput } from "@/types/settings";
 
@@ -37,3 +38,15 @@ export function toUpdateProfileInput(values: ProfileFormValues): UpdateProfileIn
     avatarUrl: values.avatarUrl,
   };
 }
+
+/** Change of e-mail; the new one must differ from currentEmail. */
+export function getChangeEmailSchema(currentEmail: string) {
+  return z.object({
+    newEmail: z.string().superRefine(fromRule((value) => checkNewEmail(value, currentEmail))),
+    currentPassword: z.string().min(1, "Enter your current password."),
+  });
+}
+
+export type ChangeEmailFormValues = z.infer<ReturnType<typeof getChangeEmailSchema>>;
+
+export const CHANGE_EMAIL_DEFAULTS: ChangeEmailFormValues = { newEmail: "", currentPassword: "" };

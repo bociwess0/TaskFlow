@@ -1,9 +1,11 @@
+import { checkNewEmail } from "@/lib/account-rules";
 import { checkAvatarDataUrl, checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
 import { ApiError } from "@/services/api-error";
-import { getMockCurrentUser } from "@/services/auth-service";
+import { getMockCurrentUser, isMockPasswordCorrect } from "@/services/auth-service";
 import { saveStoredUser } from "@/services/mock/user-store";
 import { mockError, mockResponse } from "@/services/mock-response";
-import type { Profile, UpdateProfileInput } from "@/types/settings";
+import { isEmailTaken } from "@/services/team-service";
+import type { ChangeEmailInput, Profile, UpdateProfileInput } from "@/types/settings";
 import type { User } from "@/types/user";
 
 function toProfile(user: User): Profile {
@@ -43,6 +45,30 @@ export function updateProfile(input: UpdateProfileInput): Promise<Profile> {
     bio: input.bio.trim(),
     avatarUrl: input.avatarUrl ?? undefined,
   };
+  saveStoredUser(updated);
+  return mockResponse(toProfile(updated));
+}
+
+/**
+ * Changes the signed-in user's e-mail (PATCH /settings/account/email). Like the API: 400 for
+ * a wrong current password or an invalid e-mail, 409 when another user already has the e-mail
+ * (the same rule as inviting a member).
+ */
+export function changeEmail({ newEmail, currentPassword }: ChangeEmailInput): Promise<Profile> {
+  const user = getMockCurrentUser();
+  const emailError = checkNewEmail(newEmail, user.email);
+  if (emailError) {
+    return mockError(new ApiError(400, emailError));
+  }
+  if (!isMockPasswordCorrect(currentPassword)) {
+    return mockError(new ApiError(400, "The password is incorrect."));
+  }
+  const email = newEmail.trim().toLowerCase();
+  if (isEmailTaken(email, user.id)) {
+    return mockError(new ApiError(409, "This email is already used by another account."));
+  }
+
+  const updated: User = { ...user, email };
   saveStoredUser(updated);
   return mockResponse(toProfile(updated));
 }

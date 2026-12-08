@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { SettingsCard } from "@/features/settings/components/settings-card";
+import { AccountForm } from "@/features/settings/components/account-form";
 
 export const metadata: Metadata = {
   title: "Account Settings",
 };
 
 export default function AccountSettingsPage() {
-  return <SettingsCard title="Account" />;
+  return <AccountForm />;
 }

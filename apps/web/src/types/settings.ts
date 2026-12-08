@@ -14,3 +14,10 @@ export interface UpdateProfileInput {
   /** Photo as a data URL (JPG, PNG or WebP); null removes it, so initials are shown. */
   avatarUrl: string | null;
 }
+
+/** Body of PATCH /settings/account/email. */
+export interface ChangeEmailInput {
+  newEmail: string;
+  /** Confirms that the signed-in person owns the account. */
+  currentPassword: string;
+}

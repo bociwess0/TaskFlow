@@ -18,3 +18,17 @@ export function getMockCurrentUser(): User {
 export function getCurrentUser(): Promise<User> {
   return mockResponse(getMockCurrentUser());
 }
+
+/** Password of the mock signed-in user, so Account and Security can check it. */
+export const MOCK_PASSWORD = "taskflow123";
+
+let currentPassword = MOCK_PASSWORD;
+
+/** The API compares against the stored hash; the mock compares plain text. */
+export function isMockPasswordCorrect(password: string): boolean {
+  return password === currentPassword;
+}
+
+export function setMockPassword(password: string): void {
+  currentPassword = password;
+}
