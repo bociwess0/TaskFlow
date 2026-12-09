@@ -44,3 +44,18 @@ export const REGISTER_DEFAULTS: RegisterFormValues = {
   password: "",
   confirmPassword: "",
 };
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().superRefine(fromRule(checkEmail)),
+});
+
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z.object(newPasswordFields).superRefine(confirmationMatches);
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+
+export const RESET_PASSWORD_DEFAULTS: ResetPasswordFormValues = {
+  password: "",
+  confirmPassword: "",
+};

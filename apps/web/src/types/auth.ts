@@ -25,3 +25,18 @@ export interface RegisterInput {
   email: string;
   password: string;
 }
+
+/** Result of POST /auth/forgot-password; the same whether or not the account exists. */
+export interface PasswordResetRequest {
+  /**
+   * Mock only, until e-mail exists: the reset token, so the page can show a demo link. Null when
+   * no token was made (unknown or inactive account). The API never returns it.
+   */
+  demoToken: string | null;
+}
+
+/** Body of POST /auth/reset-password. */
+export interface ResetPasswordInput {
+  token: string;
+  password: string;
+}

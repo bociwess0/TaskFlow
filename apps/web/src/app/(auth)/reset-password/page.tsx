@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import { AuthCard } from "@/features/auth/components/auth-card";
+import { Suspense } from "react";
+import {
+  ResetPasswordForm,
+  ResetPasswordSkeleton,
+} from "@/features/auth/components/reset-password-form";
 
 export const metadata: Metadata = {
   title: "Reset Password",
 };
 
+// The form reads ?token=, which is known only at request time.
 export default function ResetPasswordPage() {
-  return <AuthCard title="Set a new password" />;
+  return (
+    <Suspense fallback={<ResetPasswordSkeleton />}>
+      <ResetPasswordForm />
+    </Suspense>
+  );
 }
