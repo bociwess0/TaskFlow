@@ -1,22 +1,20 @@
 import { checkUtilizationThresholds } from "@/lib/organization-rules";
 import { canManageOrganization } from "@/lib/user-role";
-import { DEFAULT_UTILIZATION_THRESHOLDS } from "@/lib/utilization";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
+import {
+  readOrganizationSettings,
+  writeOrganizationSettings,
+} from "@/services/mock/organization-store";
 import { mockError, mockResponse } from "@/services/mock-response";
 import type { UtilizationThresholds } from "@/types/resource";
 import type { OrganizationSettings } from "@/types/settings";
-
-let organizationSettings: OrganizationSettings = {
-  thresholds: DEFAULT_UTILIZATION_THRESHOLDS,
-  allowRegistration: false,
-};
 
 const FORBIDDEN_MESSAGE = "Only admins can manage organization settings.";
 
 /** For other mock services that calculate utilization statuses (resources). */
 export function getMockUtilizationThresholds(): UtilizationThresholds {
-  return organizationSettings.thresholds;
+  return readOrganizationSettings().thresholds;
 }
 
 /** Organization settings (GET /settings/organization). Like the API: 403 for non-admins. */
@@ -24,7 +22,7 @@ export function getOrganizationSettings(): Promise<OrganizationSettings> {
   if (!canManageOrganization(getMockCurrentUser())) {
     return mockError(new ApiError(403, FORBIDDEN_MESSAGE));
   }
-  return mockResponse(organizationSettings);
+  return mockResponse(readOrganizationSettings());
 }
 
 /**
@@ -43,9 +41,10 @@ export function updateOrganizationSettings(
     return mockError(new ApiError(400, error));
   }
 
-  organizationSettings = {
+  const saved: OrganizationSettings = {
     thresholds: { ...settings.thresholds },
     allowRegistration: settings.allowRegistration,
   };
-  return mockResponse(organizationSettings);
+  writeOrganizationSettings(saved);
+  return mockResponse(saved);
 }

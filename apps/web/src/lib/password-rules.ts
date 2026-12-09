@@ -5,14 +5,21 @@
 
 export const PASSWORD_MIN_LENGTH = 8;
 
-/** At least 8 characters with a letter and a digit, and not the same as the current password. */
-export function checkNewPassword(newPassword: string, currentPassword: string) {
-  if (newPassword.length < PASSWORD_MIN_LENGTH) {
+/** At least 8 characters with a letter and a digit (sign-up, reset, invitation, change). */
+export function checkPasswordStrength(password: string) {
+  if (password.length < PASSWORD_MIN_LENGTH) {
     return `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
   }
-  if (!/\p{L}/u.test(newPassword) || !/\d/.test(newPassword)) {
+  if (!/\p{L}/u.test(password) || !/\d/.test(password)) {
     return "Password must contain at least one letter and one number.";
   }
+  return null;
+}
+
+/** A strong password that is not the same as the current one. */
+export function checkNewPassword(newPassword: string, currentPassword: string) {
+  const error = checkPasswordStrength(newPassword);
+  if (error) return error;
   if (newPassword === currentPassword) {
     return "The new password must be different from the current one.";
   }

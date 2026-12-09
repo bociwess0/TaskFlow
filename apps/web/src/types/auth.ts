@@ -13,3 +13,15 @@ export interface DemoAccount {
   role: Role;
   password: string;
 }
+
+/** Public settings the sign-in pages need (GET /auth/settings, no session required). */
+export interface AuthSettings {
+  allowRegistration: boolean;
+}
+
+/** Body of POST /auth/register. */
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+}

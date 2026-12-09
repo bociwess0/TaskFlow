@@ -1,10 +1,20 @@
+import { checkEmail } from "@/lib/account-rules";
+import { checkPasswordStrength } from "@/lib/password-rules";
+import { checkName } from "@/lib/profile-rules";
 import { ApiError } from "@/services/api-error";
-import { DEMO_PASSWORD, isPasswordCorrect } from "@/services/mock/passwords";
+import { readOrganizationSettings } from "@/services/mock/organization-store";
+import { DEMO_PASSWORD, isPasswordCorrect, setPassword } from "@/services/mock/passwords";
 import { clearSession, readSessionUserId, writeSession } from "@/services/mock/session";
-import { findStoredUser, listStoredUsers } from "@/services/mock/user-store";
-import { mockUserRecords } from "@/services/mock/users";
+import {
+  addStoredUser,
+  createUserId,
+  findStoredUser,
+  isEmailTaken,
+  listStoredUsers,
+} from "@/services/mock/user-store";
+import { DEFAULT_WEEKLY_CAPACITY, mockUserRecords } from "@/services/mock/users";
 import { mockError, mockResponse } from "@/services/mock-response";
-import type { DemoAccount, SignInInput } from "@/types/auth";
+import type { AuthSettings, DemoAccount, RegisterInput, SignInInput } from "@/types/auth";
 import type { User } from "@/types/user";
 
 const NOT_SIGNED_IN_MESSAGE = "You are not signed in.";
@@ -85,4 +95,44 @@ export function getDemoAccounts(): DemoAccount[] {
     role: user.role,
     password: DEMO_PASSWORD,
   }));
+}
+
+/** Public settings for the sign-in pages (GET /auth/settings, no session required). */
+export function getAuthSettings(): Promise<AuthSettings> {
+  return mockResponse({ allowRegistration: readOrganizationSettings().allowRegistration });
+}
+
+/**
+ * Creates an account and signs the new user in (POST /auth/register). The user is an active
+ * Team Member with the default weekly capacity. Like the API: 403 when the admin hasn't allowed
+ * registration, 400 when a rule is broken (name, e-mail, password), 409 for a taken e-mail.
+ */
+export function register({ name, email, password }: RegisterInput): Promise<User> {
+  if (!readOrganizationSettings().allowRegistration) {
+    return mockError(
+      new ApiError(403, "Registration is disabled. Ask your administrator for an invitation."),
+    );
+  }
+  const error = checkName(name) ?? checkEmail(email) ?? checkPasswordStrength(password);
+  if (error) {
+    return mockError(new ApiError(400, error));
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+  if (isEmailTaken(normalizedEmail)) {
+    return mockError(new ApiError(409, "An account with this email already exists."));
+  }
+
+  const user: User = {
+    id: createUserId(),
+    name: name.trim(),
+    email: normalizedEmail,
+    jobTitle: "",
+    role: "TEAM_MEMBER",
+    status: "ACTIVE",
+    weeklyCapacity: DEFAULT_WEEKLY_CAPACITY,
+  };
+  addStoredUser(user);
+  setPassword(user.id, password);
+  startMockSession(user);
+  return mockResponse(user);
 }

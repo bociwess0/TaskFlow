@@ -3,7 +3,9 @@ import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
 import {
   addStoredUser,
+  createUserId,
   findStoredUser,
+  isEmailTaken,
   listStoredUsers,
   saveStoredUser,
 } from "@/services/mock/user-store";
@@ -18,8 +20,6 @@ import type {
   UpdateMemberInput,
 } from "@/types/team";
 import type { User } from "@/types/user";
-
-let nextUserNumber = listStoredUsers().length + 1;
 
 /** Counts on the "server" like the API will: archived projects don't count. */
 function countProjects(userId: string): number {
@@ -67,7 +67,7 @@ export function inviteMember({
   }
 
   const user: User = {
-    id: `u-${nextUserNumber++}`,
+    id: createUserId(),
     name: name.trim(),
     email: normalizedEmail,
     jobTitle: jobTitle.trim(),
@@ -163,15 +163,4 @@ export function setMemberStatus({ userId, status }: SetMemberStatusInput): Promi
 /** For other mock services that need the current users (e.g. resources). */
 export function listMockUsers(): User[] {
   return listStoredUsers();
-}
-
-/**
- * True when a user (other than exceptUserId) already has the e-mail, case-insensitive.
- * The same rule for invitations and for changing your own e-mail.
- */
-export function isEmailTaken(email: string, exceptUserId?: string): boolean {
-  const normalized = email.trim().toLowerCase();
-  return listStoredUsers().some(
-    (user) => user.id !== exceptUserId && user.email.toLowerCase() === normalized,
-  );
 }

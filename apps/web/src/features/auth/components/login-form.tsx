@@ -12,8 +12,10 @@ import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/com
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthCard } from "@/features/auth/components/auth-card";
+import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
 import { DemoAccounts } from "@/features/auth/components/demo-accounts";
 import { OAuthButtons } from "@/features/auth/components/oauth-buttons";
+import { useAuthSettings } from "@/features/auth/hooks/use-auth-settings";
 import { useSignIn } from "@/features/auth/hooks/use-sign-in";
 import { SIGN_IN_DEFAULTS, type SignInFormValues, signInSchema } from "@/features/auth/schemas";
 import { getSafeNextPath } from "@/lib/session";
@@ -27,6 +29,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const signIn = useSignIn();
+  const { data: authSettings } = useAuthSettings();
   const { register, handleSubmit, setValue, formState } = useForm<SignInFormValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: SIGN_IN_DEFAULTS,
@@ -106,15 +109,10 @@ export function LoginForm() {
           <FieldSeparator>or continue with</FieldSeparator>
           <OAuthButtons />
 
-          <p className="text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/register"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Sign up
-            </Link>
-          </p>
+          {/* Only when the admin allows self-registration. */}
+          {authSettings?.allowRegistration && (
+            <AuthFooterLink text="Don't have an account?" href="/register" label="Sign up" />
+          )}
         </div>
       </AuthCard>
       <DemoAccounts onPick={fillDemoAccount} />

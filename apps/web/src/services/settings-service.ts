@@ -9,9 +9,8 @@ import { checkAvatarDataUrl, checkBio, checkJobTitle, checkName } from "@/lib/pr
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
 import { isPasswordCorrect, setPassword } from "@/services/mock/passwords";
-import { saveStoredUser } from "@/services/mock/user-store";
+import { isEmailTaken, saveStoredUser } from "@/services/mock/user-store";
 import { mockError, mockResponse } from "@/services/mock-response";
-import { isEmailTaken } from "@/services/team-service";
 import type {
   ChangeEmailInput,
   ChangePasswordInput,
