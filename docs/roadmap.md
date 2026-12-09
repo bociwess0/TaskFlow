@@ -139,8 +139,8 @@ Grana `feature/settings`, spojena u `main` · dizajn `09-settings.png` · ruta `
 | 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ✓ | `feat(settings): add appearance and integrations pages` |
 | 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ✓ | `feat(settings): add organization settings` |
 
-### 1.9 Prijava i auth strane ▶
-Grana `feature/auth` · dizajn `01-login.png` · rute u grupi `(auth)`
+### 1.9 Prijava i auth strane ✓
+Grana `feature/auth`, spojena u `main` · dizajn `01-login.png` · rute u grupi `(auth)`
 
 | # | Korak | Status | Commit |
 |---|---|---|---|
@@ -150,7 +150,7 @@ Grana `feature/auth` · dizajn `01-login.png` · rute u grupi `(auth)`
 | 4 | Zaboravljena i nova lozinka (jednokratni token 30 min) | ✓ | `feat(auth): add password reset` |
 | 5 | Prihvatanje pozivnice (token 7 dana, demo link) | ✓ | `feat(auth): add invitation acceptance` |
 | 6 | Interfejs prema ulozi (Team, Resources) i 403 u servisima | ✓ | `feat(auth): adapt actions to user role` |
-| 7 | Završetak sekcije | ☐ | |
+| 7 | Završetak sekcije | ✓ | `docs: mark auth section as done` |
 
 ### 1.10 Ostali ekrani ☐
 
