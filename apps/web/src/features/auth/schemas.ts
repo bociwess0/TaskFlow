@@ -59,3 +59,9 @@ export const RESET_PASSWORD_DEFAULTS: ResetPasswordFormValues = {
   password: "",
   confirmPassword: "",
 };
+
+export const acceptInvitationSchema = z
+  .object({ name: z.string().superRefine(fromRule(checkName)), ...newPasswordFields })
+  .superRefine(confirmationMatches);
+
+export type AcceptInvitationFormValues = z.infer<typeof acceptInvitationSchema>;

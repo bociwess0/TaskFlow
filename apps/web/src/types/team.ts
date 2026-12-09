@@ -22,6 +22,16 @@ export interface InviteMemberInput {
   jobTitle: string;
 }
 
+/** Result of POST /team/invitations. */
+export interface InvitationResult {
+  member: TeamMember;
+  /**
+   * Mock only, until e-mail exists: the invitation token, so the dialog can offer a demo link.
+   * The API e-mails the link and never returns the token.
+   */
+  demoInviteToken: string;
+}
+
 /**
  * Changed member (PATCH /team/members/:id). Name and e-mail are not here; users change
  * them themselves in Settings.

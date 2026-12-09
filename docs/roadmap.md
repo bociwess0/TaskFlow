@@ -148,7 +148,7 @@ Grana `feature/auth` · dizajn `01-login.png` · rute u grupi `(auth)`
 | 2 | `proxy.ts` (zaštita ruta, `?next=`), odjava u korisničkom meniju, 401 vodi na prijavu | ✓ | `feat(auth): add route protection and logout` |
 | 3 | Registracija (samo kad je `allowRegistration` uključen), `getAuthSettings` | ✓ | `feat(auth): add registration` |
 | 4 | Zaboravljena i nova lozinka (jednokratni token 30 min) | ✓ | `feat(auth): add password reset` |
-| 5 | Prihvatanje pozivnice (token 7 dana, demo link) | ☐ | |
+| 5 | Prihvatanje pozivnice (token 7 dana, demo link) | ✓ | `feat(auth): add invitation acceptance` |
 | 6 | Interfejs prema ulozi (Team, Resources) i 403 u servisima | ☐ | |
 | 7 | Završetak sekcije | ☐ | |
 
@@ -252,3 +252,4 @@ Razbija se na korake kad dođemo do nje.
 - Blok „Demo accounts“ na prijavi postoji samo dok aplikacija radi na mock podacima; uklanja se u fazi 4 (pravi API), zajedno sa `getDemoAccounts`.
 - `proxy.ts` proverava samo da sesija postoji (optimistička provera, kako preporučuje Next.js). Pravi tok je kratkotrajan access token i refresh token u httpOnly kolačiću (spec); prava provera prijave i prava pristupa je uvek na backendu. Bez sesije sve strane aplikacije vode na `/login?next=`, a 401 iz bilo kog zahteva briše sesiju i keš i vodi na prijavu.
 - Reset lozinke: odgovor je uvek isti, bez obzira na to da li nalog postoji, a jednokratni token (30 minuta) pravi se samo za postojeći aktivan nalog. Pošto e-mail još ne postoji, mock vraća token (`demoToken`) i strana prikazuje jasno označen demo link; u fazi 2 API šalje link e-mailom i nikad ne vraća token. API čuva samo heš tokena. Demo link radi samo u istom tabu (mock podaci su u memoriji).
+- Pozivnica: `inviteMember` pravi jednokratni token (7 dana). Dok e-mail ne postoji (faza 2), dijalog posle slanja prikazuje demo blok sa „Copy invite link“ i „Open invite link“. Pošto su mock podaci u memoriji taba, nalepljen link (novo učitavanje stranice) ne zna za upravo poslatu pozivnicu, pa „Open invite link“ otvara link unutar aplikacije. Za demo postoji fiksna pozivnica za Milana: `/invite?token=demo-invite-milan` (radi i posle osvežavanja). API čuva samo heš tokena i nikad ga ne vraća.

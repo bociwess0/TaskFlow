@@ -40,3 +40,19 @@ export interface ResetPasswordInput {
   token: string;
   password: string;
 }
+
+/** An invitation as the invite page shows it (GET /auth/invitations/:token). */
+export interface Invitation {
+  email: string;
+  name: string;
+  role: Role;
+  /** Name of the admin who sent it. */
+  invitedBy: string;
+}
+
+/** Body of POST /auth/invitations/:token/accept. */
+export interface AcceptInvitationInput {
+  token: string;
+  name: string;
+  password: string;
+}

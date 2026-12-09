@@ -1,6 +1,8 @@
 import { WEEKLY_CAPACITY_MAX, WEEKLY_CAPACITY_MIN } from "@/lib/weekly-capacity";
+import { getExpiry, INVITE_TOKEN_TTL_MS } from "@/lib/one-time-token";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
+import { createTokenValue, saveToken } from "@/services/mock/auth-tokens";
 import {
   addStoredUser,
   createUserId,
@@ -13,6 +15,7 @@ import { DEFAULT_WEEKLY_CAPACITY } from "@/services/mock/users";
 import { mockError, mockResponse } from "@/services/mock-response";
 import { listMockProjects } from "@/services/projects-service";
 import type {
+  InvitationResult,
   InviteMemberInput,
   SetMemberStatusInput,
   TeamMember,
@@ -52,7 +55,7 @@ export function getTeamMembers({ q, role }: TeamMemberListParams = {}): Promise<
 
 /**
  * Invites a new member (POST /team/invitations). The user is created as INVITED with the
- * default capacity; the API also sends the invitation e-mail.
+ * default capacity, with a one-time invitation token (7 days); the API e-mails the link.
  * Like the API: 409 when a user with the same e-mail (case-insensitive) already exists.
  */
 export function inviteMember({
@@ -60,7 +63,7 @@ export function inviteMember({
   email,
   role,
   jobTitle,
-}: InviteMemberInput): Promise<TeamMember> {
+}: InviteMemberInput): Promise<InvitationResult> {
   const normalizedEmail = email.trim().toLowerCase();
   if (isEmailTaken(normalizedEmail)) {
     return mockError(new ApiError(409, "A member with this email already exists."));
@@ -77,7 +80,16 @@ export function inviteMember({
   };
   addStoredUser(user);
 
-  return mockResponse(toTeamMember(user));
+  const token = createTokenValue();
+  saveToken({
+    token,
+    kind: "invite",
+    userId: user.id,
+    createdBy: getMockCurrentUser().id,
+    expiresAt: getExpiry(INVITE_TOKEN_TTL_MS),
+    usedAt: null,
+  });
+  return mockResponse({ member: toTeamMember(user), demoInviteToken: token });
 }
 
 /** True when the user is the only active Admin, so they must stay an active Admin. */

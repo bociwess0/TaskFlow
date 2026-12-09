@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { InviteLinkDemo } from "@/features/team/components/invite-link-demo";
 import { useInviteMember } from "@/features/team/hooks/use-invite-member";
 import {
   INVITE_MEMBER_DEFAULTS,
@@ -32,15 +33,23 @@ import {
 } from "@/features/team/schemas";
 import { isConflictError } from "@/services/api-error";
 import { ROLE_LABEL, ROLES } from "@/lib/user-role";
+import type { InvitationResult } from "@/types/team";
 
 const CONTROL_CLASS = "h-10 bg-card";
 
 /** Invite Member button with its dialog. The form mounts on open, so it always starts empty. */
 export function InviteMemberDialog() {
   const [open, setOpen] = useState(false);
+  // After sending, the dialog shows the result (and the demo invite link) until it is closed.
+  const [invited, setInvited] = useState<InvitationResult | null>(null);
+
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (!next) setInvited(null);
+  };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button size="lg" className="h-10 px-4">
           <Plus data-icon="inline-start" />
@@ -58,13 +67,35 @@ export function InviteMemberDialog() {
             We&apos;ll send an invitation email with a link to join the workspace.
           </DialogDescription>
         </DialogHeader>
-        {open && <InviteMemberForm onInvited={() => setOpen(false)} />}
+        {open &&
+          (invited ? (
+            <InvitationSent result={invited} onDone={() => onOpenChange(false)} />
+          ) : (
+            <InviteMemberForm onInvited={setInvited} />
+          ))}
       </DialogContent>
     </Dialog>
   );
 }
 
-function InviteMemberForm({ onInvited }: { onInvited: () => void }) {
+function InvitationSent({ result, onDone }: { result: InvitationResult; onDone: () => void }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="text-sm">
+        We sent an invitation to <span className="font-medium">{result.member.email}</span>. The
+        link works for 7 days.
+      </p>
+      <InviteLinkDemo token={result.demoInviteToken} />
+      <DialogFooter>
+        <Button type="button" size="lg" className="h-10 px-4" onClick={onDone}>
+          Done
+        </Button>
+      </DialogFooter>
+    </div>
+  );
+}
+
+function InviteMemberForm({ onInvited }: { onInvited: (result: InvitationResult) => void }) {
   const id = useId();
   const inviteMember = useInviteMember();
   const { register, control, handleSubmit, setFocus, setError, formState } =

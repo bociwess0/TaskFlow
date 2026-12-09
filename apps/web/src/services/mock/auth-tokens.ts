@@ -1,4 +1,11 @@
-import { getTokenStatus, type OneTimeToken, type TokenStatus } from "@/lib/one-time-token";
+import {
+  getExpiry,
+  getTokenStatus,
+  INVITE_TOKEN_TTL_MS,
+  type OneTimeToken,
+  type TokenStatus,
+} from "@/lib/one-time-token";
+import { mockUserRecords } from "@/services/mock/users";
 
 /*
  * One-time tokens of the mock backend. The API stores only a hash of each token (like refresh
@@ -15,7 +22,19 @@ export interface StoredToken extends OneTimeToken {
   createdBy: string | null;
 }
 
-let tokens: StoredToken[] = [];
+/** Fixed demo invitation for Milan (already INVITED): /invite?token=demo-invite-milan. */
+export const DEMO_INVITE_TOKEN = "demo-invite-milan";
+
+let tokens: StoredToken[] = [
+  {
+    token: DEMO_INVITE_TOKEN,
+    kind: "invite",
+    userId: mockUserRecords.milan.id,
+    createdBy: mockUserRecords.bogdan.id,
+    expiresAt: getExpiry(INVITE_TOKEN_TTL_MS),
+    usedAt: null,
+  },
+];
 
 export function saveToken(token: StoredToken): void {
   // A new token of the same kind replaces older unused ones for the user.

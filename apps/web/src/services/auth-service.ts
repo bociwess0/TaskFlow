@@ -15,6 +15,7 @@ import { DEMO_PASSWORD, isPasswordCorrect, setPassword } from "@/services/mock/p
 import { clearSession, readSessionUserId, writeSession } from "@/services/mock/session";
 import {
   addStoredUser,
+  saveStoredUser,
   createUserId,
   findStoredUser,
   isEmailTaken,
@@ -23,8 +24,10 @@ import {
 import { DEFAULT_WEEKLY_CAPACITY, mockUserRecords } from "@/services/mock/users";
 import { mockError, mockResponse } from "@/services/mock-response";
 import type {
+  AcceptInvitationInput,
   AuthSettings,
   DemoAccount,
+  Invitation,
   PasswordResetRequest,
   RegisterInput,
   ResetPasswordInput,
@@ -215,4 +218,57 @@ export function resetPassword({ token, password }: ResetPasswordInput): Promise<
   setPassword(user.id, password);
   markTokenUsed(token);
   return mockResponse(undefined);
+}
+
+const INVITE_TOKEN_ERROR: Record<Exclude<TokenLookup["status"], "valid">, string> = {
+  invalid: "This invitation link is invalid.",
+  used: "This invitation has already been accepted.",
+  expired: "This invitation has expired. Ask your administrator for a new one.",
+};
+
+/** The invited user for a token that still works, or an ApiError(400). */
+function findInvitedUser(token: string): { user: User; invitedBy: string } | ApiError {
+  const lookup = findToken("invite", token);
+  if (lookup.status !== "valid") {
+    return new ApiError(400, INVITE_TOKEN_ERROR[lookup.status]);
+  }
+  const user = findStoredUser(lookup.token.userId);
+  if (!user || user.status !== "INVITED") {
+    return new ApiError(400, INVITE_TOKEN_ERROR.used);
+  }
+  const inviter = lookup.token.createdBy ? findStoredUser(lookup.token.createdBy) : undefined;
+  return { user, invitedBy: inviter?.name ?? "Your administrator" };
+}
+
+/** An invitation for the invite page (GET /auth/invitations/:token); 400 if the link doesn't work. */
+export function getInvitation(token: string): Promise<Invitation> {
+  const found = findInvitedUser(token);
+  if (found instanceof ApiError) {
+    return mockError(found);
+  }
+  const { user, invitedBy } = found;
+  return mockResponse({ email: user.email, name: user.name, role: user.role, invitedBy });
+}
+
+/**
+ * Accepts an invitation (POST /auth/invitations/:token/accept): the user becomes active with the
+ * chosen name and password, the token can't be used again, and the user is signed in. Like the
+ * API: 400 for a link that doesn't work or a broken rule (name, password).
+ */
+export function acceptInvitation({ token, name, password }: AcceptInvitationInput): Promise<User> {
+  const found = findInvitedUser(token);
+  if (found instanceof ApiError) {
+    return mockError(found);
+  }
+  const error = checkName(name) ?? checkPasswordStrength(password);
+  if (error) {
+    return mockError(new ApiError(400, error));
+  }
+
+  const user: User = { ...found.user, name: name.trim(), status: "ACTIVE" };
+  saveStoredUser(user);
+  setPassword(user.id, password);
+  markTokenUsed(token);
+  startMockSession(user);
+  return mockResponse(user);
 }
