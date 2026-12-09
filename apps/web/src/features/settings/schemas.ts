@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkNewEmail } from "@/lib/account-rules";
+import { fromRule } from "@/lib/form-rules";
 import {
   checkAvailableThreshold,
   checkOverallocatedThreshold,
@@ -9,14 +10,6 @@ import { NOTIFICATION_EVENTS } from "@/lib/notification-preferences";
 import { checkNewPassword, checkPasswordConfirmation } from "@/lib/password-rules";
 import { checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
 import type { OrganizationSettings, Profile, UpdateProfileInput } from "@/types/settings";
-
-/** Turns a rule from lib (message or null) into a Zod check, so the form and service agree. */
-function fromRule(check: (value: string) => string | null) {
-  return (value: string, context: z.RefinementCtx) => {
-    const message = check(value);
-    if (message) context.addIssue({ code: "custom", message });
-  };
-}
 
 export const profileSchema = z.object({
   name: z.string().superRefine(fromRule(checkName)),

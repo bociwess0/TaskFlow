@@ -7,11 +7,8 @@ import {
 import { checkNewPassword } from "@/lib/password-rules";
 import { checkAvatarDataUrl, checkBio, checkJobTitle, checkName } from "@/lib/profile-rules";
 import { ApiError } from "@/services/api-error";
-import {
-  getMockCurrentUser,
-  isMockPasswordCorrect,
-  setMockPassword,
-} from "@/services/auth-service";
+import { getMockCurrentUser } from "@/services/auth-service";
+import { isPasswordCorrect, setPassword } from "@/services/mock/passwords";
 import { saveStoredUser } from "@/services/mock/user-store";
 import { mockError, mockResponse } from "@/services/mock-response";
 import { isEmailTaken } from "@/services/team-service";
@@ -77,7 +74,7 @@ export function changeEmail({ newEmail, currentPassword }: ChangeEmailInput): Pr
   if (emailError) {
     return mockError(new ApiError(400, emailError));
   }
-  if (!isMockPasswordCorrect(currentPassword)) {
+  if (!isPasswordCorrect(user.id, currentPassword)) {
     return mockError(new ApiError(400, "The password is incorrect."));
   }
   const email = newEmail.trim().toLowerCase();
@@ -135,7 +132,8 @@ export function changePassword({
   currentPassword,
   newPassword,
 }: ChangePasswordInput): Promise<void> {
-  if (!isMockPasswordCorrect(currentPassword)) {
+  const user = getMockCurrentUser();
+  if (!isPasswordCorrect(user.id, currentPassword)) {
     return mockError(new ApiError(400, "The current password is incorrect."));
   }
   const error = checkNewPassword(newPassword, currentPassword);
@@ -143,6 +141,6 @@ export function changePassword({
     return mockError(new ApiError(400, error));
   }
 
-  setMockPassword(newPassword);
+  setPassword(user.id, newPassword);
   return mockResponse(undefined);
 }

@@ -139,14 +139,18 @@ Grana `feature/settings`, spojena u `main` · dizajn `09-settings.png` · ruta `
 | 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ✓ | `feat(settings): add appearance and integrations pages` |
 | 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ✓ | `feat(settings): add organization settings` |
 
-### 1.9 Prijava i auth strane ☐
-Dizajn `01-login.png` · rute u grupi `(auth)`
+### 1.9 Prijava i auth strane ▶
+Grana `feature/auth` · dizajn `01-login.png` · rute u grupi `(auth)`
 
-| # | Korak | Status |
-|---|---|---|
-| 1 | `(auth)` layout: podeljen ekran sa slikom i porukom | ☐ |
-| 2 | `LoginForm`: e-mail, lozinka, Forgot password, dugmad Google i Microsoft (bez akcije) | ☐ |
-| 3 | Strane Register, Forgot password, Reset password i Invite | ☐ |
+| # | Korak | Status | Commit |
+|---|---|---|---|
+| 1 | `(auth)` layout (panel sa SVG ilustracijom), `LoginForm`, mock lozinke i mock sesija (cookie), `signIn` / `signOut`, demo nalozi | ✓ | `feat(auth): add auth layout, login and mock session` |
+| 2 | `proxy.ts` (zaštita ruta, `?next=`), odjava u korisničkom meniju, 401 vodi na prijavu | ☐ | |
+| 3 | Registracija (samo kad je `allowRegistration` uključen), `getAuthSettings` | ☐ | |
+| 4 | Zaboravljena i nova lozinka (jednokratni token 30 min) | ☐ | |
+| 5 | Prihvatanje pozivnice (token 7 dana, demo link) | ☐ | |
+| 6 | Interfejs prema ulozi (Team, Resources) i 403 u servisima | ☐ | |
+| 7 | Završetak sekcije | ☐ | |
 
 ### 1.10 Ostali ekrani ☐
 
@@ -242,3 +246,7 @@ Razbija se na korake kad dođemo do nje.
 - Podešavanja notifikacija se zasad samo čuvaju. Kad bude postojao modul notifikacija (NestJS + Socket.IO), treba ih poštovati pri slanju (in-app i e-mail), a nedeljni pregled traži zakazani posao.
 - Appearance: izbor teme se ne čuva, jer v1 ima samo svetlu temu. Kad dođe tamna tema, izbor treba čuvati po korisniku (npr. u podešavanjima profila) i primeniti ga pre prvog prikaza stranice.
 - `allowRegistration` se zasad samo čuva. Strana za registraciju (1.9) treba da se prikazuje i radi samo kad je uključena, a API da odbije registraciju kad nije.
+- Mock sesija je običan cookie `taskflow_session` sa id-em korisnika (postavlja ga browser, nije httpOnly). Pravi tok iz specifikacije: kratkotrajan access token (JWT) i refresh token u httpOnly kolačiću koji postavlja API; frontend ga ne čita.
+- Mock lozinke su u memoriji (`services/mock/passwords.ts`), svi počinju sa `taskflow123`. Mock podaci (korisnici, lozinke, tokeni) žive u memoriji taba, pa se posle osvežavanja stranice vraćaju na početne; cookie ostaje, pa korisnik koji više ne postoji dobija 401 i ide na prijavu.
+- Prijava: nepoznat e-mail i pogrešna lozinka daju istu poruku (401). Pozvani korisnik (INVITED) još nema lozinku, pa odmah dobija 403 „Accept your invitation first.“; to otkriva da je e-mail pozvan, što je prihvaćeno radi jasne poruke. Deaktiviran nalog dobija 403 tek posle tačne lozinke. API treba da uvede i rate limiting na prijavi (spec).
+- Blok „Demo accounts“ na prijavi postoji samo dok aplikacija radi na mock podacima; uklanja se u fazi 4 (pravi API), zajedno sa `getDemoAccounts`.
