@@ -126,8 +126,8 @@ Grane `feature/timesheets` (PR #6) i `feature/timesheets-team-overview`, spojene
 | 8 | Team Overview: rukovodilac projekta (`managerId`, `lib/project-access.ts`), servis `getTeamTimesheet` (sati po danima, planirano iz alokacije), tab Team Overview sa filterom projekta (`?view=team`, `?project=`) | ✓ | `feat(projects): add project manager to projects`, `feat(timesheets): add team timesheet service`, `feat(timesheets): add team overview tab` |
 | 9 | Završetak: pull request i merge u `main` | ✓ | PR #6, `feature/timesheets-team-overview` |
 
-### 1.8 Settings ▶
-Grana `feature/settings` · dizajn `09-settings.png` · ruta `/settings`
+### 1.8 Settings ✓
+Grana `feature/settings`, spojena u `main` · dizajn `09-settings.png` · ruta `/settings`
 
 | # | Korak | Status | Commit |
 |---|---|---|---|
