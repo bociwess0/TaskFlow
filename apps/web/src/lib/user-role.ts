@@ -15,3 +15,8 @@ export const ROLE_TONE: Record<Role, StatusTone> = {
   PROJECT_MANAGER: "info",
   TEAM_MEMBER: "neutral",
 };
+
+/** Organization settings (utilization thresholds, registration) are for admins only. */
+export function canManageOrganization(user: { role: Role }): boolean {
+  return user.role === "ADMIN";
+}

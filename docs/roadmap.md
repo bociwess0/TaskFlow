@@ -111,8 +111,8 @@ Grana `feature/resources`, spojena u `main` (PR #5) · dizajn `06-resources.png`
 | 8 | `AllocationDialog`: dodela člana projektu sa procentom i preventivnim upozorenjem kad ukupno prelazi 100% | ✓ | `feat(resources): add allocation dialog with overallocation warning` |
 | 9 | Završetak: pull request i merge u `main` | ✓ | PR #5 |
 
-### 1.7 Timesheets ▶
-Grana `feature/timesheets` · dizajn `07-timesheets.png` · ruta `/timesheets`
+### 1.7 Timesheets ✓
+Grane `feature/timesheets` (PR #6) i `feature/timesheets-team-overview`, spojene u `main` · dizajn `07-timesheets.png` · ruta `/timesheets`
 
 | # | Korak | Status | Commit |
 |---|---|---|---|
@@ -123,18 +123,21 @@ Grana `feature/timesheets` · dizajn `07-timesheets.png` · ruta `/timesheets`
 | 5 | `TimeEntriesTable` (My Entries) sa brisanjem; izmena u koraku 7 | ✓ | `feat(timesheets): add time entries table with delete` |
 | 6 | Pravila unosa kao čiste funkcije u `lib/time-entry-rules.ts` (član projekta i projekat nije arhiviran, datum u periodu projekta i ne u budućnosti, zadatak iz projekta, trajanje > 0 u celim minutima, u koracima od 15 minuta, najviše 24 h dnevno, opis obavezan do 200 znakova); `createTimeEntry` i `updateTimeEntry`, hook-ovi i Zod šema | ✓ | `feat(timesheets): add time entry service with validation rules` |
 | 7 | `TimeEntryDialog`: dodavanje i izmena unosa, greška servisa u dijalogu | ✓ | `feat(timesheets): add time entry dialog` |
-| 8 | Tab Team Overview za project managera | ☐ | |
-| 9 | Završetak: pull request i merge u `main` | ☐ | |
+| 8 | Team Overview: rukovodilac projekta (`managerId`, `lib/project-access.ts`), servis `getTeamTimesheet` (sati po danima, planirano iz alokacije), tab Team Overview sa filterom projekta (`?view=team`, `?project=`) | ✓ | `feat(projects): add project manager to projects`, `feat(timesheets): add team timesheet service`, `feat(timesheets): add team overview tab` |
+| 9 | Završetak: pull request i merge u `main` | ✓ | PR #6, `feature/timesheets-team-overview` |
 
-### 1.8 Settings ☐
-Dizajn `09-settings.png` · ruta `/settings`
+### 1.8 Settings ✓
+Grana `feature/settings`, spojena u `main` · dizajn `09-settings.png` · ruta `/settings`
 
-| # | Korak | Status |
-|---|---|---|
-| 1 | Layout podešavanja: bočni meni (Profile, Account, Notifications, Appearance, Security, Integrations) | ☐ |
-| 2 | `ProfileForm` (React Hook Form + Zod) i Upload Photo | ☐ |
-| 3 | Ostali tabovi, po jedan u koraku | ☐ |
-| 4 | Organization (samo admin): pragovi za statuse zauzetosti, uključivanje registracije | ☐ |
+| # | Korak | Status | Commit |
+|---|---|---|---|
+| 1 | Layout podešavanja: rute `/settings/*` sa zajedničkim layout-om, meni sa ikonicama (na mobilnom horizontalna traka), `/settings` → `/settings/profile`, Organization samo za admina | ✓ | `feat(settings): add settings layout and navigation` |
+| 2 | Profile: `getProfile` / `updateProfile`, `ProfileForm` (ime, pozicija, bio do 300 znakova), Upload Photo (JPG, PNG, WebP do 2 MB, uklanjanje) | ✓ | `feat(settings): add profile settings` |
+| 3 | Account: promena e-mail adrese uz trenutnu lozinku (409 zauzet e-mail, 400 pogrešna lozinka) | ✓ | `feat(settings): add account settings` |
+| 4 | Notifications: In-app i Email po događaju, Overallocation alerts samo za admina i PM-a | ✓ | `feat(settings): add notification settings` |
+| 5 | Security: promena lozinke, pravila kao čista funkcija u `lib` | ✓ | `feat(settings): add password change` |
+| 6 | Appearance (Light; Dark i System „Coming later“) i Integrations (GitHub, Google Calendar „Coming soon“) | ✓ | `feat(settings): add appearance and integrations pages` |
+| 7 | Organization (samo admin): pragovi zauzetosti i `allowRegistration`; Resources računa statuse sa tim pragovima | ✓ | `feat(settings): add organization settings` |
 
 ### 1.9 Prijava i auth strane ☐
 Dizajn `01-login.png` · rute u grupi `(auth)`
@@ -199,6 +202,8 @@ Razbija se na korake kad dođemo do nje.
 - **Team:** broj projekata na dizajnu (npr. Bogdan 5) ne odgovara mock projektima. Broj se računa iz članstva u projektima (bez arhiviranih), pa se razlikuje od dizajna. Ivan (Project Manager) i pozvani korisnik nisu na dizajnu, a u mock-u jesu.
 - **Timesheets:** izabrana je nedelja 16–22. septembar, a tabela ima unose i van nje (21–23. septembar). Prikazuju se samo unosi iz izabrane nedelje.
 - **Timesheets:** kartice sa zbirom na dizajnu nemaju ikonice. Kao na Resources, koristi se zajednički `StatCard` sa ikonicom u boji tona: Total plava (`info`), Billable zelena, Non-billable narandžasta (kao bedževi tipa rada), Entries ljubičasta (`highlight`).
+- **Timesheets:** dizajn prikazuje samo naziv taba Team Overview, bez sadržaja. Tabela je po uzoru na Team View sa Resources: član, sati po danima (pon–ned), ukupno i planirano. Kartice iznad tabova prate izabrani tab. Član tima vidi samo tab My Entries.
+- **Settings:** dizajn ne prikazuje strane osim Profile. Ostale strane prate isti raspored (kartica sa naslovom). Notifications ima tabelu događaja sa prekidačima In-app i Email i čuva se dugmetom „Save Changes“ (kao Profile), a ne posle svakog prekidača. Podrazumevano su uključena oba kanala za sve događaje.
 
 ## Za kasnije
 
@@ -226,6 +231,14 @@ Razbija se na korake kad dođemo do nje.
 - Kartica Utilization Rate za sada prikazuje prosečnu planiranu alokaciju. Kad stignu Timesheets, treba da prikazuje stvarnu iskorišćenost (evidentirani sati ÷ kapacitet).
 - Dodela člana projektu: backend mora da proveri ista pravila kao mock `createAllocation` (409 ako je član već na projektu; 400 za neaktivnog člana, projekat koji nije PLANNING / IN_PROGRESS, procenat van 1–100, kraj pre početka i period van perioda projekta) i da sme samo Admin ili PM tog projekta. Preopterećenje se ne odbija, samo se upozorava.
 - Po specifikaciji je jedna alokacija po članu i projektu (ProjectMember). Ako zatreba više perioda na istom projektu (npr. 50% u oktobru, 30% u novembru), to traži poseban model (npr. `AllocationPeriod`). Project View već uzima vrh nedeljnog zbira, pa bi i tada bio tačan.
-- Pragovi statusa zauzetosti su zasad podrazumevani (50% i 100%). Treba ih čitati iz podešavanja organizacije (korak 1.8/4).
+- Pragovi statusa zauzetosti dolaze iz podešavanja organizacije (`services/organization-service.ts`, podrazumevano 50% i 100%). API ih čuva u bazi i prosleđuje .NET servisu pri proračunu, sa istim pravilima kao `lib/organization-rules.ts`.
 - Trajanje unosa vremena se čuva u minutima (ceo broj), pa tako treba i u Prisma šemi (`TimeEntry.minutes`), a ne kao decimalni sati.
 - „Hours This Week“ na Dashboard-u je zasad fiksan broj u mock-u. Treba da dolazi iz timesheet-a.
+- Projekat ima rukovodioca (`managerId`, korisnik sa ulogom ADMIN ili PROJECT_MANAGER). Rukovodilac ne mora da bude član projekta niti da ima alokaciju na njemu (npr. Bogdan vodi E-commerce Platform, a nije na njemu angažovan). Polje treba dodati u Prisma šemu (`Project.managerId`), a API proverava vođenje projekta preko `ProjectAccessGuard`.
+- Team Overview (`GET /timesheets/team`): obim su projekti koje korisnik vodi (admin sve), bez arhiviranih. Broje se samo sati na tim projektima, a planirano je nedeljni kapacitet × alokacija na tim projektima u toj nedelji. Redovi su članovi tih projekata; rukovodilac koji nije član nije u tabeli. API treba da proverava ista pravila (403 za člana tima i za projekat koji korisnik ne vodi, 404 za nepoznat projekat).
+- Fotografija profila se u mock-u čuva kao data URL na korisniku. Pravi API treba da prima fajl (npr. `POST /settings/profile/photo`), proveri tip i veličinu (JPG, PNG, WebP do 2 MB, ista pravila kao `lib/profile-rules.ts`) i čuva ga u skladištu fajlova, a na korisniku samo URL.
+- Mock korisnici su na jednom mestu (`services/mock/user-store.ts`), pa se izmena profila vidi u sidebar-u, header-u i Team tabeli. Članovi projekata (`project.members`) i autori aktivnosti su još kopije imena iz `mockUsers`, pa se tamo i dalje vidi staro ime; API će ih spajati sa tabelom korisnika.
+- Mock lozinka prijavljenog korisnika je `taskflow123` (`MOCK_PASSWORD` u `services/auth-service.ts`); posle promene u Security važi nova, dok se stranica ne osveži. Pravi API proverava heš lozinke, a promenu e-mail adrese treba potvrditi linkom na novu adresu.
+- Podešavanja notifikacija se zasad samo čuvaju. Kad bude postojao modul notifikacija (NestJS + Socket.IO), treba ih poštovati pri slanju (in-app i e-mail), a nedeljni pregled traži zakazani posao.
+- Appearance: izbor teme se ne čuva, jer v1 ima samo svetlu temu. Kad dođe tamna tema, izbor treba čuvati po korisniku (npr. u podešavanjima profila) i primeniti ga pre prvog prikaza stranice.
+- `allowRegistration` se zasad samo čuva. Strana za registraciju (1.9) treba da se prikazuje i radi samo kad je uključena, a API da odbije registraciju kad nije.

@@ -5,30 +5,57 @@ import { ErrorState } from "@/components/shared/error-state";
 import { StatCard, StatCardSkeleton } from "@/components/shared/stat-card";
 import { Card } from "@/components/ui/card";
 import { useMyTimesheet } from "@/features/timesheets/hooks/use-my-timesheet";
+import { useTeamProjectFilter } from "@/features/timesheets/hooks/use-team-project-filter";
+import { useTeamTimesheet } from "@/features/timesheets/hooks/use-team-timesheet";
+import { useTimesheetView } from "@/features/timesheets/hooks/use-timesheet-view";
 import { useTimesheetWeek } from "@/features/timesheets/hooks/use-timesheet-week";
 import { formatDuration } from "@/lib/format";
+import type { TimesheetSummary as Summary } from "@/types/timesheet";
 
 const GRID_CLASS = "grid gap-4 sm:grid-cols-2 xl:grid-cols-4";
 
-/** Totals of the selected week: total, billable and non-billable hours, number of entries. */
+/**
+ * Totals of the selected week for the selected tab: the user's own hours on My Entries, the
+ * team's hours on Team Overview.
+ */
 export function TimesheetSummary() {
-  const { weekStart } = useTimesheetWeek();
-  const { data, isPending, isError, refetch } = useMyTimesheet(weekStart);
+  const { view, isPending } = useTimesheetView();
 
   if (isPending) {
     return <TimesheetSummarySkeleton />;
   }
 
-  if (isError) {
-    return (
-      <Card>
-        <ErrorState message="Could not load timesheet summary." onRetry={() => refetch()} />
-      </Card>
-    );
-  }
+  return view === "team" ? <TeamSummary /> : <MySummary />;
+}
 
-  const { summary } = data;
+function MySummary() {
+  const { weekStart } = useTimesheetWeek();
+  const { data, isPending, isError, refetch } = useMyTimesheet(weekStart);
 
+  if (isPending) return <TimesheetSummarySkeleton />;
+  if (isError) return <SummaryError onRetry={() => refetch()} />;
+  return <SummaryCards summary={data.summary} />;
+}
+
+function TeamSummary() {
+  const { weekStart } = useTimesheetWeek();
+  const { projectId } = useTeamProjectFilter();
+  const { data, isPending, isError, refetch } = useTeamTimesheet(weekStart, projectId);
+
+  if (isPending) return <TimesheetSummarySkeleton />;
+  if (isError) return <SummaryError onRetry={() => refetch()} />;
+  return <SummaryCards summary={data.summary} />;
+}
+
+function SummaryError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Card>
+      <ErrorState message="Could not load timesheet summary." onRetry={onRetry} />
+    </Card>
+  );
+}
+
+function SummaryCards({ summary }: { summary: Summary }) {
   return (
     <div className={GRID_CLASS}>
       <StatCard

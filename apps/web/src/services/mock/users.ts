@@ -10,6 +10,7 @@ export const mockUserRecords = {
     name: "Bogdan Djordjevic",
     email: "bogdan@company.com",
     jobTitle: "Software Engineer",
+    bio: "Passionate about building great products and leading teams.",
     role: "ADMIN",
     status: "ACTIVE",
     weeklyCapacity: DEFAULT_WEEKLY_CAPACITY,

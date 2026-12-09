@@ -23,6 +23,8 @@ export interface Project {
   icon: ProjectIcon;
   color: ProjectColor;
   members: UserSummary[];
+  /** User who leads the project (role ADMIN or PROJECT_MANAGER); doesn't have to be a member. */
+  managerId: string;
   /** ISO date (YYYY-MM-DD) the project was created. */
   createdAt: string;
 }

@@ -1,11 +1,8 @@
 import { z } from "zod";
+import { JOB_TITLE_MAX, NAME_MAX, NAME_MIN } from "@/lib/profile-rules";
 import { ROLES } from "@/lib/user-role";
 import { WEEKLY_CAPACITY_MAX, WEEKLY_CAPACITY_MIN } from "@/lib/weekly-capacity";
 import type { Role } from "@/types/user";
-
-export const NAME_MIN = 2;
-export const NAME_MAX = 80;
-export const JOB_TITLE_MAX = 80;
 
 export const inviteMemberSchema = z.object({
   name: z

@@ -1,3 +1,6 @@
+import type { Project } from "@/types/project";
+import type { User } from "@/types/user";
+
 export type TimeEntryType = "BILLABLE" | "NON_BILLABLE";
 
 /** Logged work of a user on a project (TimeEntry in the database). */
@@ -50,4 +53,37 @@ export interface TimesheetWeek {
 export interface MyTimesheetParams {
   /** Monday of the week, ISO date (YYYY-MM-DD). */
   weekStart: string;
+}
+
+/** One member's week in Team Overview, counting only the projects in view. */
+export interface TeamMemberWeek {
+  member: Pick<User, "id" | "name" | "avatarUrl" | "jobTitle">;
+  /** Logged minutes per day, Monday first (7 values). */
+  dailyMinutes: number[];
+  totalMinutes: number;
+  billableMinutes: number;
+  nonBillableMinutes: number;
+  /** Weekly capacity × the member's allocation on the projects in view that week. */
+  plannedMinutes: number;
+}
+
+/** Team Overview for one week (GET /timesheets/team?weekStart=&projectId=). */
+export interface TeamTimesheetWeek {
+  /** Monday, ISO date (YYYY-MM-DD). */
+  weekStart: string;
+  /** Sunday, ISO date (YYYY-MM-DD), inclusive. */
+  weekEnd: string;
+  /** Projects the user can filter by (the ones they manage, not archived), by name. */
+  projects: Pick<Project, "id" | "name">[];
+  /** Every member of the projects in view, also those without entries this week, by name. */
+  members: TeamMemberWeek[];
+  /** Totals of the projects in view, for the summary cards. */
+  summary: TimesheetSummary;
+}
+
+export interface TeamTimesheetParams {
+  /** Monday of the week, ISO date (YYYY-MM-DD). */
+  weekStart: string;
+  /** Only this project; all managed projects when left out. */
+  projectId?: string;
 }

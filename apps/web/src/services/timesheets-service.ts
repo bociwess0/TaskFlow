@@ -1,13 +1,20 @@
 import { addDays, getWeekStart, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
+import { canSeeTeamTimesheets, getManagedProjects } from "@/lib/project-access";
 import { getLoggedMinutes, validateTimeEntry } from "@/lib/time-entry-rules";
+import { getTotalAllocation } from "@/lib/utilization";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
+import { mockAllocations } from "@/services/mock/allocations";
 import { mockTimeEntries } from "@/services/mock/time-entries";
 import { mockError, mockResponse } from "@/services/mock-response";
-import { findMockProject } from "@/services/projects-service";
+import { findMockProject, listMockProjects } from "@/services/projects-service";
 import { findMockTask } from "@/services/tasks-service";
+import { listMockUsers } from "@/services/team-service";
 import type {
   MyTimesheetParams,
+  TeamMemberWeek,
+  TeamTimesheetParams,
+  TeamTimesheetWeek,
   TimeEntry,
   TimeEntryInput,
   TimeEntryListItem,
@@ -37,6 +44,17 @@ function compareNewestFirst(a: TimeEntry, b: TimeEntry): number {
   return b.date.localeCompare(a.date) || entryNumber(b) - entryNumber(a);
 }
 
+const WEEK_START_ERROR = "weekStart must be a Monday (YYYY-MM-DD).";
+
+function isWeekStart(value: string): boolean {
+  return isIsoDate(value) && getWeekStart(value) === value;
+}
+
+/** Sunday of the week that starts on the given Monday. */
+function getWeekEnd(weekStart: string): string {
+  return toIsoDate(addDays(parseIsoDate(weekStart), 6));
+}
+
 function getSummary(entries: TimeEntry[]): TimesheetSummary {
   const minutesOf = (list: TimeEntry[]) => list.reduce((sum, entry) => sum + entry.minutes, 0);
 
@@ -54,11 +72,11 @@ function getSummary(entries: TimeEntry[]): TimesheetSummary {
  * date or not a Monday.
  */
 export function getMyTimesheet({ weekStart }: MyTimesheetParams): Promise<TimesheetWeek> {
-  if (!isIsoDate(weekStart) || getWeekStart(weekStart) !== weekStart) {
-    return mockError(new ApiError(400, "weekStart must be a Monday (YYYY-MM-DD)."));
+  if (!isWeekStart(weekStart)) {
+    return mockError(new ApiError(400, WEEK_START_ERROR));
   }
 
-  const weekEnd = toIsoDate(addDays(parseIsoDate(weekStart), 6));
+  const weekEnd = getWeekEnd(weekStart);
   const userId = getMockCurrentUser().id;
   const entries = timeEntries
     .filter((entry) => entry.userId === userId && entry.date >= weekStart && entry.date <= weekEnd)
@@ -68,6 +86,89 @@ export function getMyTimesheet({ weekStart }: MyTimesheetParams): Promise<Timesh
     weekStart,
     weekEnd,
     entries: entries.map(toListItem),
+    summary: getSummary(entries),
+  });
+}
+
+/**
+ * Team Overview: logged and planned hours of every member of the projects the signed-in user
+ * manages, in one week (GET /timesheets/team?weekStart=&projectId=). Only entries on those
+ * projects count. Like the API: 400 for an invalid weekStart, 403 for a team member or a
+ * project the user doesn't manage, 404 for an unknown project.
+ */
+export function getTeamTimesheet({
+  weekStart,
+  projectId,
+}: TeamTimesheetParams): Promise<TeamTimesheetWeek> {
+  if (!isWeekStart(weekStart)) {
+    return mockError(new ApiError(400, WEEK_START_ERROR));
+  }
+  const user = getMockCurrentUser();
+  if (!canSeeTeamTimesheets(user)) {
+    return mockError(
+      new ApiError(403, "Only admins and project managers can see team timesheets."),
+    );
+  }
+
+  // Archived projects are left out, like everywhere else outside the archive.
+  const allProjects = listMockProjects();
+  const managed = getManagedProjects(user, allProjects)
+    .filter((project) => project.status !== "ARCHIVED")
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (projectId && !managed.some((project) => project.id === projectId)) {
+    return findMockProject(projectId)
+      ? mockError(new ApiError(403, "You can only see timesheets of active projects you manage."))
+      : mockError(new ApiError(404, `Project ${projectId} not found`));
+  }
+
+  const inView = projectId ? managed.filter((project) => project.id === projectId) : managed;
+  const projectIds = new Set(inView.map((project) => project.id));
+  const memberIds = new Set(
+    inView.flatMap((project) => project.members.map((member) => member.id)),
+  );
+  const weekEnd = getWeekEnd(weekStart);
+  const week = { start: weekStart, end: weekEnd };
+
+  const entries = timeEntries.filter(
+    (entry) => projectIds.has(entry.projectId) && entry.date >= weekStart && entry.date <= weekEnd,
+  );
+  const allocations = mockAllocations.filter((allocation) => projectIds.has(allocation.projectId));
+
+  const members = listMockUsers()
+    .filter((member) => memberIds.has(member.id))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((member): TeamMemberWeek => {
+      const own = entries.filter((entry) => entry.userId === member.id);
+      const summary = getSummary(own);
+      const dailyMinutes = Array.from({ length: 7 }, (_, day) => {
+        const date = toIsoDate(addDays(parseIsoDate(weekStart), day));
+        return own
+          .filter((entry) => entry.date === date)
+          .reduce((sum, entry) => sum + entry.minutes, 0);
+      });
+      // Planned hours = weekly capacity × allocation (spec, "Alokacija i kapacitet").
+      const percent = getTotalAllocation(allocations, allProjects, member.id, week);
+
+      return {
+        member: {
+          id: member.id,
+          name: member.name,
+          avatarUrl: member.avatarUrl,
+          jobTitle: member.jobTitle,
+        },
+        dailyMinutes,
+        totalMinutes: summary.totalMinutes,
+        billableMinutes: summary.billableMinutes,
+        nonBillableMinutes: summary.nonBillableMinutes,
+        plannedMinutes: Math.round((member.weeklyCapacity * 60 * percent) / 100),
+      };
+    });
+
+  return mockResponse({
+    weekStart,
+    weekEnd,
+    projects: managed.map((project) => ({ id: project.id, name: project.name })),
+    members,
     summary: getSummary(entries),
   });
 }

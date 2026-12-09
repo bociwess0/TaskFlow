@@ -14,6 +14,8 @@ export interface User {
   /** Working hours per week, the base for resource utilization. */
   weeklyCapacity: number;
   avatarUrl?: string;
+  /** Short bio from Profile settings; missing when not filled in. */
+  bio?: string;
 }
 
 /** Minimal user info embedded in other entities (activity, assignees...). */
