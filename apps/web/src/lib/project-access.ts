@@ -24,3 +24,16 @@ export function getManagedProjects<T extends ManagedProject>(user: AccessUser, p
 export function canSeeTeamTimesheets(user: Pick<User, "role">): boolean {
   return user.role === "ADMIN" || user.role === "PROJECT_MANAGER";
 }
+
+/** Admins and project managers see everyone's utilization; a team member sees only their own. */
+export function canSeeAllResources(user: Pick<User, "role">): boolean {
+  return user.role === "ADMIN" || user.role === "PROJECT_MANAGER";
+}
+
+/**
+ * Allocating members is for admins and project managers, on projects they manage
+ * (see managesProject for a specific project).
+ */
+export function canAllocateResources(user: Pick<User, "role">): boolean {
+  return user.role === "ADMIN" || user.role === "PROJECT_MANAGER";
+}

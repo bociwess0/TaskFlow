@@ -1,5 +1,6 @@
 import { WEEKLY_CAPACITY_MAX, WEEKLY_CAPACITY_MIN } from "@/lib/weekly-capacity";
 import { getExpiry, INVITE_TOKEN_TTL_MS } from "@/lib/one-time-token";
+import { canManageUsers } from "@/lib/user-role";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
 import { createTokenValue, saveToken } from "@/services/mock/auth-tokens";
@@ -23,6 +24,13 @@ import type {
   UpdateMemberInput,
 } from "@/types/team";
 import type { User } from "@/types/user";
+
+/** Like the API: managing users is for admins only (403 otherwise). */
+function forbiddenUnlessAdmin(): ApiError | null {
+  return canManageUsers(getMockCurrentUser())
+    ? null
+    : new ApiError(403, "Only admins can manage team members.");
+}
 
 /** Counts on the "server" like the API will: archived projects don't count. */
 function countProjects(userId: string): number {
@@ -64,6 +72,8 @@ export function inviteMember({
   role,
   jobTitle,
 }: InviteMemberInput): Promise<InvitationResult> {
+  const forbidden = forbiddenUnlessAdmin();
+  if (forbidden) return mockError(forbidden);
   const normalizedEmail = email.trim().toLowerCase();
   if (isEmailTaken(normalizedEmail)) {
     return mockError(new ApiError(409, "A member with this email already exists."));
@@ -117,6 +127,8 @@ export function updateMember({
   jobTitle,
   weeklyCapacity,
 }: UpdateMemberInput): Promise<TeamMember> {
+  const forbidden = forbiddenUnlessAdmin();
+  if (forbidden) return mockError(forbidden);
   const user = findStoredUser(userId);
   if (!user) {
     return mockError(new ApiError(404, `Member ${userId} not found`));
@@ -151,6 +163,8 @@ export function updateMember({
  * separately), deactivating your own account, or deactivating the last active Admin.
  */
 export function setMemberStatus({ userId, status }: SetMemberStatusInput): Promise<TeamMember> {
+  const forbidden = forbiddenUnlessAdmin();
+  if (forbidden) return mockError(forbidden);
   const user = findStoredUser(userId);
   if (!user) {
     return mockError(new ApiError(404, `Member ${userId} not found`));
