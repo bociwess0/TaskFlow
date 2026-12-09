@@ -26,3 +26,13 @@ export function isClientError(error: unknown): boolean {
 export function isConflictError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 409;
 }
+
+/** 401: nobody is signed in, or the session is no longer valid. */
+export function isUnauthorizedError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
+/** 403: signed in, but the role or project access doesn't allow it. */
+export function isForbiddenError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 403;
+}

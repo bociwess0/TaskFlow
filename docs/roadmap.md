@@ -145,7 +145,7 @@ Grana `feature/auth` · dizajn `01-login.png` · rute u grupi `(auth)`
 | # | Korak | Status | Commit |
 |---|---|---|---|
 | 1 | `(auth)` layout (panel sa SVG ilustracijom), `LoginForm`, mock lozinke i mock sesija (cookie), `signIn` / `signOut`, demo nalozi | ✓ | `feat(auth): add auth layout, login and mock session` |
-| 2 | `proxy.ts` (zaštita ruta, `?next=`), odjava u korisničkom meniju, 401 vodi na prijavu | ☐ | |
+| 2 | `proxy.ts` (zaštita ruta, `?next=`), odjava u korisničkom meniju, 401 vodi na prijavu | ✓ | `feat(auth): add route protection and logout` |
 | 3 | Registracija (samo kad je `allowRegistration` uključen), `getAuthSettings` | ☐ | |
 | 4 | Zaboravljena i nova lozinka (jednokratni token 30 min) | ☐ | |
 | 5 | Prihvatanje pozivnice (token 7 dana, demo link) | ☐ | |
@@ -250,3 +250,4 @@ Razbija se na korake kad dođemo do nje.
 - Mock lozinke su u memoriji (`services/mock/passwords.ts`), svi počinju sa `taskflow123`. Mock podaci (korisnici, lozinke, tokeni) žive u memoriji taba, pa se posle osvežavanja stranice vraćaju na početne; cookie ostaje, pa korisnik koji više ne postoji dobija 401 i ide na prijavu.
 - Prijava: nepoznat e-mail i pogrešna lozinka daju istu poruku (401). Pozvani korisnik (INVITED) još nema lozinku, pa odmah dobija 403 „Accept your invitation first.“; to otkriva da je e-mail pozvan, što je prihvaćeno radi jasne poruke. Deaktiviran nalog dobija 403 tek posle tačne lozinke. API treba da uvede i rate limiting na prijavi (spec).
 - Blok „Demo accounts“ na prijavi postoji samo dok aplikacija radi na mock podacima; uklanja se u fazi 4 (pravi API), zajedno sa `getDemoAccounts`.
+- `proxy.ts` proverava samo da sesija postoji (optimistička provera, kako preporučuje Next.js). Pravi tok je kratkotrajan access token i refresh token u httpOnly kolačiću (spec); prava provera prijave i prava pristupa je uvek na backendu. Bez sesije sve strane aplikacije vode na `/login?next=`, a 401 iz bilo kog zahteva briše sesiju i keš i vodi na prijavu.
