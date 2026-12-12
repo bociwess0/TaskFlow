@@ -162,7 +162,7 @@ Grana `feature/remaining-screens` (od vrha `feature/auth`) · bez dizajna, po vi
 | D3 | Calendar: `/calendar` (mesec u `?month=`, filter projekta), `getCalendarEvents` (rokovi zadataka i milestone-ova u opsegu uloge), mesečna mreža i lista na mobilnom, shadcn `Popover` | ✓ | `feat(calendar): add deadlines calendar` |
 | D4 | Reports: `getReport({ period, projectId })` (računa ASP.NET Core servis), proračuni u `lib/report-metrics.ts`, filteri perioda i projekta, 4 kartice | ✓ | `feat(reports): add report service, filters and summary cards` |
 | D5 | Reports: grafikoni (napredak, status, sati po članu, procenjeno / stvarno), tabela zadataka kojima je istekao rok, Export CSV | ✓ | `feat(reports): add report charts, overdue table and CSV export` |
-| D6 | `not-found` strana za celu aplikaciju | ☐ | |
+| D6 | `not-found` strana za celu aplikaciju | ✓ | `feat: add not found page` |
 | D7 | Dashboard na pravim mock podacima (kartice, rokovi, raspodela, aktivnosti, napredak) u opsegu uloge | ☐ | |
 | D8 | Završetak faze 1 | ☐ | |
 
@@ -199,6 +199,7 @@ Razbija se na korake kad dođemo do nje.
 
 ## Odluke o nedoslednostima u dizajnu
 
+- **Not found (cela aplikacija):** izgled auth strana bez bočnog panela: logo iznad centrirane kartice (`AuthCard`). Dugme bira server po session cookie-ju, kao proxy: „Back to dashboard“ ili „Go to sign in“. Pošto proxy odjavljenog korisnika sa nepostojeće app rute šalje na /login, varijantu „Go to sign in“ odjavljeni vidi samo na nepostojećim putanjama ispod javnih ruta (npr. /reset-password/xyz). Postojeći „Project not found“ ostaje.
 - **Font:** Dizajn koristi Inter; odlučeno je da aplikacija koristi Poppins. Učitane su samo težine koje kod koristi (400, 500, 600, 700), subseti latin i latin-ext. Provereno na 1440px i 390px; usput su ispravljena dva horizontalna prelivanja na mobilnom koja su postojala i sa Inter-om (Overview projekta: `grid-cols-1`; Board: `relative` na skroleru kolona), a demo nalozi na loginu na mobilnom prikazuju ime i email jedno ispod drugog.
 - **Projects:** „In Progress“ je na E-commerce kartici zelen, a na ostalima plav. Pravilo je da je In Progress uvek plav (primary).
 - **Resources:** Ana sa 100% je označena kao Overallocated. Po specifikaciji, preopterećen je samo onaj ko je iznad 100%, pa mock podaci treba da imaju npr. 120%.
