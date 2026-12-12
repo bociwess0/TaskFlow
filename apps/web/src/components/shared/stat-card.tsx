@@ -1,18 +1,9 @@
 import { ArrowDown, ArrowUp, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { STATUS_TONE_ICON_CLASS } from "@/lib/status-tone";
 import { cn } from "@/lib/utils";
 import type { StatusTone } from "@/types/status";
-
-/** Icon colors; the tones are the same as status badge tones. */
-const TONE_CLASS: Record<StatusTone, string> = {
-  info: "bg-primary/10 text-primary",
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/15 text-warning",
-  danger: "bg-danger/10 text-danger",
-  highlight: "bg-highlight/10 text-highlight",
-  neutral: "bg-muted text-muted-foreground",
-};
 
 export interface StatCardTrend {
   /** Signed change compared to the previous period. */
@@ -42,7 +33,7 @@ export function StatCard({ label, value, icon: Icon, tone, trend, description }:
       <span
         className={cn(
           "flex size-10 shrink-0 items-center justify-center rounded-lg",
-          TONE_CLASS[tone],
+          STATUS_TONE_ICON_CLASS[tone],
         )}
       >
         <Icon className="size-5" aria-hidden />
