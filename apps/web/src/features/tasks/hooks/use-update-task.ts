@@ -14,7 +14,11 @@ export function useUpdateTask(projectId: string) {
     mutationFn: (input: UpdateTaskInput) => updateTask(input),
     onSuccess: () => {
       toast.success("Task updated");
-      return queryClient.invalidateQueries({ queryKey: taskKeys.projectList(projectId) });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: taskKeys.projectList(projectId) }),
+        // My Tasks shows the same task.
+        queryClient.invalidateQueries({ queryKey: taskKeys.mine() }),
+      ]);
     },
     onError: (error) => {
       toast.error("Could not save the task.", { description: error.message });

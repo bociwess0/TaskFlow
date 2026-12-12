@@ -1,13 +1,17 @@
+import { compareByDueDate, filterMyTasks } from "@/lib/task-filters";
 import { applyTaskMove, compareTasks } from "@/lib/task-move";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
 import { dateFromToday, minutesAgo } from "@/services/mock/dates";
 import { mockUsers } from "@/services/mock/users";
 import { mockError, mockResponse } from "@/services/mock-response";
-import { findMockProject } from "@/services/projects-service";
+import { findMockProject, listMockProjects } from "@/services/projects-service";
 import type {
   CreateCommentInput,
   CreateTaskInput,
+  MyTask,
+  MyTaskFilters,
+  MyTaskList,
   Task,
   TaskComment,
   TaskMove,
@@ -245,6 +249,228 @@ let tasks: Task[] = [
     position: 0,
     createdAt: dateFromToday(-30),
   },
+  {
+    id: "t-17",
+    projectId: "p-2",
+    title: "API integration",
+    description: "Connect the app screens to the new REST endpoints.",
+    status: "IN_PROGRESS",
+    priority: "HIGH",
+    labels: ["development"],
+    assignee: bogdan,
+    dueDate: dateFromToday(3),
+    estimatedHours: 12,
+    position: 1,
+    createdAt: dateFromToday(-9),
+  },
+  {
+    id: "t-18",
+    projectId: "p-2",
+    title: "Crash reporting setup",
+    description: "",
+    status: "TODO",
+    priority: "MEDIUM",
+    labels: ["development"],
+    assignee: bogdan,
+    // Overdue, so My Tasks and Reports have a late task of Bogdan's
+    dueDate: dateFromToday(-2),
+    estimatedHours: 4,
+    position: 1,
+    createdAt: dateFromToday(-10),
+  },
+  {
+    id: "t-19",
+    projectId: "p-2",
+    title: "Release checklist",
+    description: "Store listing, privacy policy and release notes.",
+    status: "TODO",
+    priority: "MEDIUM",
+    labels: ["documentation"],
+    assignee: ivan,
+    dueDate: dateFromToday(16),
+    estimatedHours: 3,
+    position: 2,
+    createdAt: dateFromToday(-5),
+  },
+
+  // Internal Tools (p-3), still in planning
+  {
+    id: "t-20",
+    projectId: "p-3",
+    title: "Gather requirements",
+    description: "Interview team leads about reporting, onboarding and asset tracking.",
+    status: "IN_PROGRESS",
+    priority: "HIGH",
+    labels: ["research"],
+    assignee: ivan,
+    dueDate: dateFromToday(8),
+    estimatedHours: 10,
+    position: 0,
+    createdAt: dateFromToday(-4),
+  },
+  {
+    id: "t-21",
+    projectId: "p-3",
+    title: "Architecture draft",
+    description: "",
+    status: "TODO",
+    priority: "MEDIUM",
+    labels: ["documentation"],
+    assignee: bogdan,
+    dueDate: dateFromToday(20),
+    estimatedHours: 8,
+    position: 0,
+    createdAt: dateFromToday(-3),
+  },
+  {
+    id: "t-22",
+    projectId: "p-3",
+    title: "Asset inventory audit",
+    description: "",
+    status: "TODO",
+    priority: "LOW",
+    labels: ["research"],
+    assignee: nikola,
+    dueDate: null,
+    estimatedHours: null,
+    position: 1,
+    createdAt: dateFromToday(-3),
+  },
+
+  // Marketing Website (p-4), completed
+  {
+    id: "t-23",
+    projectId: "p-4",
+    title: "CMS training",
+    description: "Show the marketing team how to publish pages.",
+    status: "DONE",
+    priority: "LOW",
+    labels: ["documentation"],
+    assignee: ana,
+    dueDate: dateFromToday(-14),
+    estimatedHours: 3,
+    position: 0,
+    createdAt: dateFromToday(-40),
+  },
+  {
+    id: "t-24",
+    projectId: "p-4",
+    title: "Website launch",
+    description: "",
+    status: "DONE",
+    priority: "HIGH",
+    labels: ["development"],
+    assignee: jelena,
+    dueDate: dateFromToday(-10),
+    estimatedHours: 6,
+    position: 1,
+    createdAt: dateFromToday(-35),
+  },
+
+  // CRM System (p-5)
+  {
+    id: "t-25",
+    projectId: "p-5",
+    title: "Lead scoring rules",
+    description: "Score leads by company size, activity and source.",
+    status: "TODO",
+    priority: "URGENT",
+    labels: ["backend"],
+    assignee: ana,
+    // Overdue, so Ana has a late task too
+    dueDate: dateFromToday(-3),
+    estimatedHours: 8,
+    position: 0,
+    createdAt: dateFromToday(-14),
+  },
+  {
+    id: "t-26",
+    projectId: "p-5",
+    title: "Pipeline regression tests",
+    description: "",
+    status: "TODO",
+    priority: "MEDIUM",
+    labels: ["testing"],
+    assignee: sara,
+    dueDate: dateFromToday(2),
+    estimatedHours: 5,
+    position: 1,
+    createdAt: dateFromToday(-6),
+  },
+  {
+    id: "t-27",
+    projectId: "p-5",
+    title: "Sales pipeline board",
+    description: "Drag and drop deals between pipeline stages.",
+    status: "IN_PROGRESS",
+    priority: "HIGH",
+    labels: ["development"],
+    assignee: ana,
+    dueDate: dateFromToday(5),
+    estimatedHours: 16,
+    position: 0,
+    createdAt: dateFromToday(-12),
+  },
+  {
+    id: "t-28",
+    projectId: "p-5",
+    title: "Contact import",
+    description: "Import contacts from CSV files.",
+    status: "DONE",
+    priority: "MEDIUM",
+    labels: ["development"],
+    assignee: ana,
+    dueDate: dateFromToday(-6),
+    estimatedHours: 6,
+    position: 0,
+    createdAt: dateFromToday(-25),
+  },
+
+  // HR Portal (p-6), on hold
+  {
+    id: "t-29",
+    projectId: "p-6",
+    title: "HR requirements review",
+    description: "",
+    status: "REVIEW",
+    priority: "LOW",
+    labels: ["documentation"],
+    assignee: ivan,
+    dueDate: dateFromToday(-4),
+    estimatedHours: 2,
+    position: 0,
+    createdAt: dateFromToday(-20),
+  },
+  {
+    id: "t-30",
+    projectId: "p-6",
+    title: "Leave request form",
+    description: "",
+    status: "TODO",
+    priority: "MEDIUM",
+    labels: ["development"],
+    assignee: marko,
+    dueDate: dateFromToday(60),
+    estimatedHours: 10,
+    position: 0,
+    createdAt: dateFromToday(-20),
+  },
+
+  // Legacy Intranet (p-7), archived: its tasks are left out of My Tasks
+  {
+    id: "t-31",
+    projectId: "p-7",
+    title: "Export old intranet pages",
+    description: "",
+    status: "TODO",
+    priority: "LOW",
+    labels: [],
+    assignee: bogdan,
+    dueDate: null,
+    estimatedHours: null,
+    position: 0,
+    createdAt: dateFromToday(-210),
+  },
 ];
 
 /** For other mock services that need a task (e.g. task titles of time entries). */
@@ -271,6 +497,37 @@ export function getProjectTasks(projectId: string): Promise<Task[]> {
 }
 
 /**
+ * The signed-in user's tasks on projects that aren't archived, with project names
+ * (GET /tasks/me?q=&status=&priority=&projectId=&due=). Filtered and sorted on the "server" like
+ * the API: nearest due date first, tasks without one last.
+ */
+export function getMyTasks(params: MyTaskFilters = {}): Promise<MyTaskList> {
+  const userId = getMockCurrentUser().id;
+  const projects = new Map(
+    listMockProjects()
+      .filter((project) => project.status !== "ARCHIVED")
+      .map((project) => [project.id, project]),
+  );
+
+  const mine = tasks.flatMap((task): MyTask[] => {
+    const project = projects.get(task.projectId);
+    return task.assignee?.id === userId && project ? [{ ...task, projectName: project.name }] : [];
+  });
+
+  const projectOptions = [...new Set(mine.map((task) => task.projectId))]
+    .flatMap((id) => {
+      const project = projects.get(id);
+      return project ? [{ id: project.id, name: project.name }] : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return mockResponse({
+    tasks: filterMyTasks(mine, params).sort(compareByDueDate),
+    projects: projectOptions,
+  });
+}
+
+/**
  * Moves a task to another column and/or position (PATCH /tasks/:id/move).
  * Like the API, it renumbers positions in the old and the new column.
  */
@@ -290,8 +547,8 @@ export function moveTask(move: TaskMove): Promise<Task> {
   return mockResponse({ ...updated });
 }
 
-/** Id for the next created task; mock tasks use t-1 … t-16. */
-let nextTaskNumber = 17;
+/** Id for the next created task; mock tasks use t-1 … t-31. */
+let nextTaskNumber = 32;
 
 /**
  * Creates a task at the end of its status column (POST /projects/:id/tasks).

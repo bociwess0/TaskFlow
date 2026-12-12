@@ -37,7 +37,11 @@ export function useMoveTask(projectId: string) {
     onSettled: () => {
       // With several quick moves, refetch only after the last one, so the board doesn't jump.
       if (queryClient.isMutating({ mutationKey }) === 1) {
-        return queryClient.invalidateQueries({ queryKey });
+        return Promise.all([
+          queryClient.invalidateQueries({ queryKey }),
+          // My Tasks shows the new status.
+          queryClient.invalidateQueries({ queryKey: taskKeys.mine() }),
+        ]);
       }
     },
   });

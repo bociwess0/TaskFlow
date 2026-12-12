@@ -153,14 +153,18 @@ Grana `feature/auth`, spojena u `main` · dizajn `01-login.png` · rute u grupi 
 | 7 | Završetak sekcije | ✓ | `docs: mark auth section as done` |
 
 ### 1.10 Ostali ekrani ☐
+Grana `feature/remaining-screens` (od vrha `feature/auth`) · bez dizajna, po vizuelnom jeziku postojećih strana · rute `/tasks`, `/notifications`, `/calendar`, `/reports`
 
-| Korak | Status |
-|---|---|
-| Tasks: moji zadaci iz svih projekata | ☐ |
-| Notifications: centar notifikacija | ☐ |
-| Calendar: rokovi zadataka i milestone-ova | ☐ |
-| Reports: izveštaji i filteri | ☐ |
-| `not-found` strana za celu aplikaciju | ☐ |
+| # | Korak | Status | Commit |
+|---|---|---|---|
+| D1 | Tasks: `/tasks` (moji zadaci iz svih projekata), `getMyTasks` (GET /tasks/me), filteri u URL-u (pretraga, status, prioritet, projekat, rok), sortiranje po roku, klik vodi na tablu sa otvorenim zadatkom | ✓ | `feat(tasks): add my tasks page` |
+| D2 | Notifications: tip `Notification`, mock po korisniku, `getNotifications` / `markNotificationRead` / `markAllNotificationsRead`, pravi brojač nepročitanih, `/notifications` (All / Unread, grupe po danu) | ☐ | |
+| D3 | Calendar: `/calendar` (mesec u `?month=`, filter projekta), `getCalendarEvents` (rokovi zadataka i milestone-ova u opsegu uloge), mesečna mreža i lista na mobilnom | ☐ | |
+| D4 | Reports: `getReport({ period, projectId })` (računa ASP.NET Core servis), proračuni u `lib/report-metrics.ts`, filteri perioda i projekta, 4 kartice | ☐ | |
+| D5 | Reports: grafikoni (napredak, status, sati po članu, procenjeno / stvarno), tabela zadataka kojima je istekao rok, Export CSV | ☐ | |
+| D6 | `not-found` strana za celu aplikaciju | ☐ | |
+| D7 | Dashboard na pravim mock podacima (kartice, rokovi, raspodela, aktivnosti, napredak) u opsegu uloge | ☐ | |
+| D8 | Završetak faze 1 | ☐ | |
 
 ---
 
@@ -208,6 +212,8 @@ Razbija se na korake kad dođemo do nje.
 - **Timesheets:** kartice sa zbirom na dizajnu nemaju ikonice. Kao na Resources, koristi se zajednički `StatCard` sa ikonicom u boji tona: Total plava (`info`), Billable zelena, Non-billable narandžasta (kao bedževi tipa rada), Entries ljubičasta (`highlight`).
 - **Timesheets:** dizajn prikazuje samo naziv taba Team Overview, bez sadržaja. Tabela je po uzoru na Team View sa Resources: član, sati po danima (pon–ned), ukupno i planirano. Kartice iznad tabova prate izabrani tab. Član tima vidi samo tab My Entries.
 - **Settings:** dizajn ne prikazuje strane osim Profile. Ostale strane prate isti raspored (kartica sa naslovom). Notifications ima tabelu događaja sa prekidačima In-app i Email i čuva se dugmetom „Save Changes“ (kao Profile), a ne posle svakog prekidača. Podrazumevano su uključena oba kanala za sve događaje.
+- **Tasks (`/tasks`):** nema dizajna. Raspored kao Team: `PageHeader`, traka sa pretragom i filterima (status, prioritet, projekat, rok; na mobilnom 2 u redu), tabela u kartici sa horizontalnim skrolom na uskom ekranu. Prioritet je zastavica u boji prioriteta (kao na kartici zadatka) uz naziv. Sortiranje je strogo po roku (najbliži prvo, i za završene zadatke), bez roka na kraju; završen zadatak nikad nije crven. Klik na red (ili naslov, za tastaturu) vodi na `/projects/[id]/board?task=`. Filter projekta nudi samo projekte na kojima korisnik ima zadatke.
+- **Mock zadaci:** dodati su zadaci na Mobile App, Internal Tools, Marketing Website, CRM System, HR Portal i Legacy Intranet (izvršioci su članovi tih projekata), da Bogdan, Ivan i Ana imaju svoje zadatke (i po jedan koji kasni) za My Tasks, Calendar i Reports.
 
 ## Za kasnije
 
@@ -259,3 +265,5 @@ Razbija se na korake kad dođemo do nje.
   - kreiranje zadataka (PM na svojim projektima, član tima na projektima na kojima je član), dodela zadataka (admin i PM) i pomeranje na Kanban tabli i komentari (član samo na svojim projektima);
   - analitika i izveštaji po obimu uloge (organizacija, svoji projekti, lični pregled) i Dashboard prema ulozi;
   - provera članstva i vođenja projekta i za WebSocket konekcije (faza 5).
+- My Tasks (`GET /tasks/me`): API treba da podrži iste parametre (`q` po naslovu, `status`, `priority`, `projectId`, `due` = overdue | week | none), da vraća samo zadatke prijavljenog korisnika na projektima koji nisu arhivirani i da sortira po roku (bez roka na kraju), kao `filterMyTasks` i `compareByDueDate` u `lib/task-filters.ts`.
+- U dev režimu Next.js na stranama `/projects/[projectId]` (i `/board`) u konzoli javlja „Could not validate that a segment in your UI has instant navigation“ (`partialPrefetching`). Postojalo je i pre sekcije 1.10; treba proveriti šta tačno blokira instant navigaciju na tim segmentima.
