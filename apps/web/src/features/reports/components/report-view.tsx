@@ -6,6 +6,14 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OverdueTasksTable } from "@/features/reports/components/overdue-tasks-table";
+import { ReportChartCardSkeleton } from "@/features/reports/components/report-chart-card";
+import {
+  EstimatedVsActualChart,
+  HoursByMemberChart,
+  ProjectProgressChart,
+  TasksByStatusChart,
+} from "@/features/reports/components/report-charts";
 import { ReportSummary, ReportSummarySkeleton } from "@/features/reports/components/report-summary";
 import { useReport } from "@/features/reports/hooks/use-report";
 import { useReportFilters } from "@/features/reports/hooks/use-report-filters";
@@ -13,6 +21,9 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { isClientError } from "@/services/api-error";
 import type { Report, ReportScope } from "@/types/report";
+
+/** Two charts per row on wide screens, one under the other on smaller ones. */
+const CHART_GRID_CLASS = "grid items-start gap-6 lg:grid-cols-2";
 
 const SCOPE_TEXT: Record<ReportScope, { icon: LucideIcon; text: string }> = {
   organization: { icon: Building2, text: "Whole organization" },
@@ -71,6 +82,13 @@ export function ReportView() {
     >
       <ReportScopeLine report={data} />
       <ReportSummary summary={data.summary} />
+      <div className={CHART_GRID_CLASS}>
+        <ProjectProgressChart report={data} />
+        <TasksByStatusChart report={data} />
+        <HoursByMemberChart report={data} />
+        <EstimatedVsActualChart report={data} />
+      </div>
+      <OverdueTasksTable tasks={data.overdueTasks} />
     </div>
   );
 }
@@ -80,6 +98,11 @@ export function ReportViewSkeleton() {
     <div className="flex flex-col gap-6">
       <Skeleton className="h-5 w-72" />
       <ReportSummarySkeleton />
+      <div className={CHART_GRID_CLASS}>
+        {Array.from({ length: 4 }, (_, index) => (
+          <ReportChartCardSkeleton key={index} />
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
+import { ExportCsvButton } from "@/features/reports/components/export-csv-button";
 import { ReportFilters, ReportFiltersSkeleton } from "@/features/reports/components/report-filters";
 import { ReportView, ReportViewSkeleton } from "@/features/reports/components/report-view";
 
@@ -19,6 +20,7 @@ export default function ReportsPage() {
         actions={
           <Suspense fallback={<ReportFiltersSkeleton />}>
             <ReportFilters />
+            <ExportCsvButton />
           </Suspense>
         }
       />
