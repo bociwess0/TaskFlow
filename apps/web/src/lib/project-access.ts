@@ -20,6 +20,23 @@ export function getManagedProjects<T extends ManagedProject>(user: AccessUser, p
   return projects.filter((project) => managesProject(user, project));
 }
 
+type ScopedProject = Pick<Project, "managerId" | "members" | "status">;
+
+/**
+ * Projects whose data the user sees in Calendar, Reports and Dashboard: the whole organization
+ * for an admin, the led projects for a PM and the projects a team member is on. Archived
+ * projects are left out, like everywhere outside the archive.
+ */
+export function getProjectsInScope<T extends ScopedProject>(user: AccessUser, projects: T[]): T[] {
+  return projects.filter(
+    (project) =>
+      project.status !== "ARCHIVED" &&
+      (user.role === "TEAM_MEMBER"
+        ? project.members.some((member) => member.id === user.id)
+        : managesProject(user, project)),
+  );
+}
+
 /** Team timesheets (Team Overview) are for admins and project managers. */
 export function canSeeTeamTimesheets(user: Pick<User, "role">): boolean {
   return user.role === "ADMIN" || user.role === "PROJECT_MANAGER";

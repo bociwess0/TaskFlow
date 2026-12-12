@@ -83,6 +83,25 @@ export function formatMonth(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString(LOCALE, { month: "short", timeZone: "UTC" });
 }
 
+/** "December 2026" for a month written as YYYY-MM. */
+export function formatMonthYear(month: string): string {
+  return new Date(`${month}-01`).toLocaleDateString(LOCALE, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** "Mon, Dec 14" for an ISO date (YYYY-MM-DD), independent of the viewer's time zone. */
+export function formatDayHeading(isoDate: string): string {
+  return new Date(isoDate).toLocaleDateString(LOCALE, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 /** Whole days from today until the given date (negative when overdue). */
 export function daysUntil(date: string | Date, now = new Date()): number {
   const startOfDay = (value: Date) =>

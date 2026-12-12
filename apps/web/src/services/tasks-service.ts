@@ -473,6 +473,11 @@ let tasks: Task[] = [
   },
 ];
 
+/** For other mock services that read tasks (calendar, reports, dashboard). */
+export function listMockTasks(): Task[] {
+  return tasks;
+}
+
 /** For other mock services that need a task (e.g. task titles of time entries). */
 export function findMockTask(id: string): Task | undefined {
   return tasks.find((task) => task.id === id);

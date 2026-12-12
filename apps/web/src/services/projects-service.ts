@@ -2,7 +2,13 @@ import { ApiError } from "@/services/api-error";
 import { dateFromToday } from "@/services/mock/dates";
 import { mockUsers } from "@/services/mock/users";
 import { mockError, mockResponse } from "@/services/mock-response";
-import type { Project, ProjectDetails, ProjectListParams, ProjectSort } from "@/types/project";
+import type {
+  Milestone,
+  Project,
+  ProjectDetails,
+  ProjectListParams,
+  ProjectSort,
+} from "@/types/project";
 import type { UserSummary } from "@/types/user";
 
 const projects: Project[] = [
@@ -219,6 +225,13 @@ export function addMockProjectMember(projectId: string, member: UserSummary): vo
   if (index === -1) return;
   const project = projects[index];
   projects[index] = { ...project, members: [...project.members, member] };
+}
+
+/** Milestones of every project with their project id, for other mock services (calendar). */
+export function listMockMilestones(): Array<Milestone & { projectId: string }> {
+  return Object.entries(projectExtras).flatMap(([projectId, extras]) =>
+    extras.milestones.map((milestone) => ({ ...milestone, projectId })),
+  );
 }
 
 /** For other mock services that count projects (e.g. projects per team member). */
