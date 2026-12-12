@@ -35,7 +35,7 @@ export function DemoAccounts({ onPick }: DemoAccountsProps) {
               onClick={() => onPick(account.email, account.password)}
               className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <span className="min-w-0">
+              <span className="flex min-w-0 flex-col sm:block">
                 <span className="font-medium">{account.name}</span>{" "}
                 <span className="text-muted-foreground">{account.email}</span>
               </span>

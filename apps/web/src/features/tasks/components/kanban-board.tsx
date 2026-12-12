@@ -30,7 +30,7 @@ import type { Task, TaskStatus } from "@/types/task";
  * On phones columns snap into place; from sm up scrolling is free.
  */
 const SCROLLER_CLASS =
-  "-mx-4 flex snap-x snap-mandatory scroll-px-4 items-start gap-4 overflow-x-auto px-4 py-1 sm:-mx-6 sm:snap-none sm:px-6 lg:-mx-8 lg:px-8";
+  "relative -mx-4 flex snap-x snap-mandatory scroll-px-4 items-start gap-4 overflow-x-auto px-4 py-1 sm:-mx-6 sm:snap-none sm:px-6 lg:-mx-8 lg:px-8";
 
 /**
  * Columns share the width equally and never shrink below 18rem. On narrow phones a column

@@ -199,6 +199,7 @@ Razbija se na korake kad dođemo do nje.
 
 ## Odluke o nedoslednostima u dizajnu
 
+- **Font:** Dizajn koristi Inter; odlučeno je da aplikacija koristi Poppins. Učitane su samo težine koje kod koristi (400, 500, 600, 700), subseti latin i latin-ext. Provereno na 1440px i 390px; usput su ispravljena dva horizontalna prelivanja na mobilnom koja su postojala i sa Inter-om (Overview projekta: `grid-cols-1`; Board: `relative` na skroleru kolona), a demo nalozi na loginu na mobilnom prikazuju ime i email jedno ispod drugog.
 - **Projects:** „In Progress“ je na E-commerce kartici zelen, a na ostalima plav. Pravilo je da je In Progress uvek plav (primary).
 - **Resources:** Ana sa 100% je označena kao Overallocated. Po specifikaciji, preopterećen je samo onaj ko je iznad 100%, pa mock podaci treba da imaju npr. 120%.
 - **Resources:** kartice sa brojevima na dizajnu nemaju ikonice, a vrednost je obojena. Koristi se zajednički `StatCard` kao na Dashboard-u (ikonica u boji tona). Kartica Available je plava (`info`), kao bedž Available, iako je na dizajnu zelena.
