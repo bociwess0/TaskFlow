@@ -25,7 +25,7 @@ Plan rada po koracima i status svakog koraka. Specifikacija je u `docs/kontekst-
 
 ---
 
-## Faza 1 – Frontend sa mock podacima
+## Faza 1 – Frontend sa mock podacima ✓
 
 Svi ekrani se prave sa mock podacima kroz `src/services/`. Kad stigne backend, menja se samo servisni sloj.
 
@@ -152,7 +152,7 @@ Grana `feature/auth`, spojena u `main` · dizajn `01-login.png` · rute u grupi 
 | 6 | Interfejs prema ulozi (Team, Resources) i 403 u servisima | ✓ | `feat(auth): adapt actions to user role` |
 | 7 | Završetak sekcije | ✓ | `docs: mark auth section as done` |
 
-### 1.10 Ostali ekrani ☐
+### 1.10 Ostali ekrani ✓
 Grana `feature/remaining-screens` (od vrha `feature/auth`) · bez dizajna, po vizuelnom jeziku postojećih strana · rute `/tasks`, `/notifications`, `/calendar`, `/reports`
 
 | # | Korak | Status | Commit |
@@ -164,7 +164,9 @@ Grana `feature/remaining-screens` (od vrha `feature/auth`) · bez dizajna, po vi
 | D5 | Reports: grafikoni (napredak, status, sati po članu, procenjeno / stvarno), tabela zadataka kojima je istekao rok, Export CSV | ✓ | `feat(reports): add report charts, overdue table and CSV export` |
 | D6 | `not-found` strana za celu aplikaciju | ✓ | `feat: add not found page` |
 | D7 | Dashboard na pravim mock podacima (kartice, rokovi, raspodela, aktivnosti, napredak) u opsegu uloge | ✓ | `feat(dashboard): use live mock data` |
-| D8 | Završetak faze 1 | ☐ | |
+| D8 | Završetak faze 1 | ✓ | `docs: mark phase 1 as done` |
+
+**Status grane:** faza 1 je završena na grani `feature/remaining-screens` (koja je nastala od vrha `feature/auth`). Grana je spremna za merge u `main`, a merge (sa `feature/auth`) čeka potvrdu.
 
 ---
 
@@ -232,28 +234,22 @@ Razbija se na korake kad dođemo do nje.
 
 ## Za kasnije
 
-- `DashboardGreeting` ponavlja HTML naslova; može da koristi `PageHeader`.
+Šta backend (faze 2–5) treba da preuzme od mock servisa i pravila koja mora da proverava.
+
 - Polja projekta `icon` i `color` ne postoje u modelu iz specifikacije. Treba ih dodati u Prisma šemu.
-- `NewProjectButton` još nema akciju. Treba ga povezati kad bude postojalo kreiranje projekta (dijalog ili strana).
 - Polje `createdAt` je dodato projektu zbog sortiranja „Newest“. Treba ga imati i u Prisma šemi.
 - Filtriranje i sortiranje projekata trenutno radi mock servis. API treba da podrži iste parametre (`q`, `status`, `sort`), a bez `status` da ne vraća arhivirane projekte.
 - `ApiError` (status + poruka) je zajednički oblik greške servisnog sloja. Pravi `api-client` (faza 4) treba svaki neuspešan HTTP odgovor da pretvori u `ApiError` sa statusom odgovora.
 - Nepostojeći projekat (`/projects/xyz`) prikazuje „Project not found“, ali HTTP status je 200, jer se projekat učitava u browseru. Pravi 404 status traži učitavanje na serveru (kad stigne API).
-- Sadržaj taba projekta se prikazuje tek kad se učita projekat (zaglavlje). Ako tab bude imao svoje podatke (npr. zadaci za Board), oni počinju da se učitavaju posle projekta; po potrebi ih učitavati paralelno.
-- Lucide nema brand ikonice, pa GitHub i Figma linkovi imaju neutralne ikonice (kod i dizajn). Ako zatrebaju prave, može se dodati mali SVG ili biblioteka (uz dogovor).
 - Kad linkovi projekta budu mogli da se unose kroz formu, dozvoliti samo http(s) adrese (validacija i na frontendu i na backendu), da se ne bi mogao ubaciti `javascript:` link.
 - Backend mora da proverava da je izvršilac zadatka član projekta.
 - Ista pravila validacije iz Zod šeme (title 3–120 znakova, opis do 2000, procena 0.5–200 sati, izvršilac je član projekta, labele…) moraju da postoje i u NestJS DTO-u, jer se frontend validaciji ne može verovati.
-- Zatvaranje panela zadatka (ili prelazak na drugi zadatak) dok je forma za izmenu otvorena odbacuje nesačuvane izmene bez upozorenja. Po potrebi dodati potvrdu.
-- U formi zadatka labele se biraju samo od onih koje već postoje na tabli; nove labele zasad ne mogu da se dodaju.
 - Komentarisanje: mock korisnik je Admin, pa mock servis ne proverava prava. Backend mora da proveri da korisnik sme da komentariše na projektu (Admin svuda, Project Manager na svojim projektima, Team Member samo na projektima na kojima je član) i da sadržaj nije prazan i da ima najviše 1000 znakova.
 - Lista članova tima: API treba da podrži iste parametre (`q` po imenu i e-mailu, `role`) i da vrati broj projekata bez arhiviranih. Članovi su zasad u redosledu kreiranja, bez sortiranja.
-- `Project` nema polje za project managera (`managerId`), a treba za prava pristupa (PM upravlja samo svojim projektima) i za Resources.
 - Pozivanje člana: mock samo dodaje korisnika sa statusom INVITED. Backend treba da pošalje e-mail sa jednokratnim tokenom (sa rokom važenja) za prihvatanje pozivnice, i da dozvoli pozivanje samo Admin-u. E-mail mora da bude jedinstven (409), bez obzira na velika i mala slova.
 - Izmenu članova (uloga, pozicija, kapacitet, deaktivacija) sme samo Admin. Kad stignu prava pristupa, dugme za izmenu u tabeli treba sakriti ostalim ulogama, a backend mora da proverava ulogu i pravila (ne menja se sopstvena uloga i ne deaktivira sopstveni nalog, ostaje bar jedan aktivan Admin, kapacitet 1–60 h).
 - Deaktivirani korisnici ne treba da se nude kao izvršioci zadataka (i članovi projekta).
 - Obračun zauzetosti na backendu radi ASP.NET Core servis. `lib/utilization.ts` ga samo oponaša (pragovi, nedeljni obračun sa vrhom opterećenja, samo projekti u statusu PLANNING i IN_PROGRESS) i dobar je kandidat za unit testove, i na frontendu i u .NET servisu.
-- Kartica Utilization Rate za sada prikazuje prosečnu planiranu alokaciju. Kad stignu Timesheets, treba da prikazuje stvarnu iskorišćenost (evidentirani sati ÷ kapacitet).
 - Dodela člana projektu: backend mora da proveri ista pravila kao mock `createAllocation` (409 ako je član već na projektu; 400 za neaktivnog člana, projekat koji nije PLANNING / IN_PROGRESS, procenat van 1–100, kraj pre početka i period van perioda projekta) i da sme samo Admin ili PM tog projekta. Preopterećenje se ne odbija, samo se upozorava.
 - Po specifikaciji je jedna alokacija po članu i projektu (ProjectMember). Ako zatreba više perioda na istom projektu (npr. 50% u oktobru, 30% u novembru), to traži poseban model (npr. `AllocationPeriod`). Project View već uzima vrh nedeljnog zbira, pa bi i tada bio tačan.
 - Pragovi statusa zauzetosti dolaze iz podešavanja organizacije (`services/organization-service.ts`, podrazumevano 50% i 100%). API ih čuva u bazi i prosleđuje .NET servisu pri proračunu, sa istim pravilima kao `lib/organization-rules.ts`.
@@ -265,7 +261,6 @@ Razbija se na korake kad dođemo do nje.
 - Mock lozinka prijavljenog korisnika je `taskflow123` (`MOCK_PASSWORD` u `services/auth-service.ts`); posle promene u Security važi nova, dok se stranica ne osveži. Pravi API proverava heš lozinke, a promenu e-mail adrese treba potvrditi linkom na novu adresu.
 - Notifikacije (`GET /notifications?filter=all|unread`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`): API vraća samo notifikacije prijavljenog korisnika (tuđa daje 404). Podešavanja (Settings → Notifications) zasad ne filtriraju listu: backend treba da pravi i šalje samo notifikacije za uključene kanale (in-app, e-mail). Nazivi se razlikuju: podešavanje `TASK_COMMENT` odgovara tipu `COMMENT_ADDED`, a `DEADLINE_UPCOMING` tipu `DEADLINE_SOON`; za `TASK_UPDATED` i `PROJECT_ACTIVITY` još nema podešavanja. Nove notifikacije u realnom vremenu stižu preko Socket.IO (faza 5); do tada se brojač osvežava posle čitanja i pri učitavanju.
 - Podešavanja notifikacija se zasad samo čuvaju. Kad bude postojao modul notifikacija (NestJS + Socket.IO), treba ih poštovati pri slanju (in-app i e-mail), a nedeljni pregled traži zakazani posao.
-- Appearance: izbor teme se ne čuva, jer v1 ima samo svetlu temu. Kad dođe tamna tema, izbor treba čuvati po korisniku (npr. u podešavanjima profila) i primeniti ga pre prvog prikaza stranice.
 - Registracija radi samo kad je `allowRegistration` uključen (podrazumevano isključen); `/register` inače prikazuje poruku, „Sign up“ se ne vidi, a servis vraća 403. Novi korisnik je aktivan Team Member bez pozicije. API treba da proveri ista pravila, a po potrebi i potvrdu e-mail adrese.
 - Mock sesija je običan cookie `taskflow_session` sa id-em korisnika (postavlja ga browser, nije httpOnly). Pravi tok iz specifikacije: kratkotrajan access token (JWT) i refresh token u httpOnly kolačiću koji postavlja API; frontend ga ne čita.
 - Mock lozinke su u memoriji (`services/mock/passwords.ts`), svi počinju sa `taskflow123`. Mock podaci (korisnici, lozinke, tokeni) žive u memoriji taba, pa se posle osvežavanja stranice vraćaju na početne; cookie ostaje, pa korisnik koji više ne postoji dobija 401 i ide na prijavu.
@@ -280,8 +275,21 @@ Razbija se na korake kad dođemo do nje.
   - kreiranje zadataka (PM na svojim projektima, član tima na projektima na kojima je član), dodela zadataka (admin i PM) i pomeranje na Kanban tabli i komentari (član samo na svojim projektima);
   - provera članstva i vođenja projekta i za WebSocket konekcije (faza 5).
 - My Tasks (`GET /tasks/me`): API treba da podrži iste parametre (`q` po naslovu, `status`, `priority`, `projectId`, `due` = overdue | week | none), da vraća samo zadatke prijavljenog korisnika na projektima koji nisu arhivirani i da sortira po roku (bez roka na kraju), kao `filterMyTasks` i `compareByDueDate` u `lib/task-filters.ts`.
-- U dev režimu Next.js na stranama `/projects/[projectId]` (i `/board`) u konzoli javlja „Could not validate that a segment in your UI has instant navigation“ (`partialPrefetching`). Postojalo je i pre sekcije 1.10; treba proveriti šta tačno blokira instant navigaciju na tim segmentima.
 - Calendar (`GET /calendar?month=YYYY-MM&projectId=`): API vraća rokove zadataka i milestone-ova u mesecu u opsegu uloge (`getProjectsInScope`), sa 400 za neispravan mesec, 403 za projekat van opsega i 404 za nepoznat projekat. Kalendar, My Tasks, Reports i Dashboard keširaju podatke 60 s; posle izmene zadatka na tabli osvežava se samo My Tasks, a ostali pri sledećem učitavanju. Kad stigne Socket.IO (faza 5), događaji o zadacima treba da poništavaju i te ključeve.
 - Dashboard (`GET /dashboard/stats`, `/dashboard/project-progress`, `/dashboard/task-distribution`, `/dashboard/activity`, `/dashboard/deadlines`): API računa iste vrednosti u opsegu uloge kao `services/dashboard-service.ts` i `lib/dashboard-metrics.ts`. Recent Activity treba da dolazi iz `ActivityLog` (spec), koji backend upisuje za svaku akciju; mock ga sastavlja iz komentara, završenih zadataka i projekata.
 - Reports (`GET /reports?period=&projectId=`): proračun radi ASP.NET Core servis (`lib/report-metrics.ts` ga oponaša i kandidat je za unit testove na obe strane), a NestJS proverava opseg uloge (organizacija / svoji projekti / lični pregled) i vraća 400 za nepoznat period, 403 za projekat van opsega i 404 za nepoznat. Periodi su kalendarski meseci i kvartali (`lib/report-period.ts`).
 - `Task.completedAt` treba dodati u Prisma šemu: API ga postavlja pri prelasku u DONE (pomeranje na tabli ili izmena) i briše pri izlasku iz DONE, kao `getCompletedAt`.
+
+## Dorade frontenda (nisu blokirajuće)
+
+Sitnice na frontendu primećene u fazi 1; rade se po potrebi, nezavisno od backenda.
+
+- `DashboardGreeting` ponavlja HTML naslova; može da koristi `PageHeader`.
+- `NewProjectButton` još nema akciju. Treba ga povezati kad bude postojalo kreiranje projekta (dijalog ili strana).
+- Sadržaj taba projekta se prikazuje tek kad se učita projekat (zaglavlje). Ako tab bude imao svoje podatke (npr. zadaci za Board), oni počinju da se učitavaju posle projekta; po potrebi ih učitavati paralelno.
+- Lucide nema brand ikonice, pa GitHub i Figma linkovi imaju neutralne ikonice (kod i dizajn). Ako zatrebaju prave, može se dodati mali SVG ili biblioteka (uz dogovor).
+- Zatvaranje panela zadatka (ili prelazak na drugi zadatak) dok je forma za izmenu otvorena odbacuje nesačuvane izmene bez upozorenja. Po potrebi dodati potvrdu.
+- U formi zadatka labele se biraju samo od onih koje već postoje na tabli; nove labele zasad ne mogu da se dodaju.
+- Kartica Utilization Rate za sada prikazuje prosečnu planiranu alokaciju. Kad stignu Timesheets, treba da prikazuje stvarnu iskorišćenost (evidentirani sati ÷ kapacitet).
+- Appearance: izbor teme se ne čuva, jer v1 ima samo svetlu temu. Kad dođe tamna tema, izbor treba čuvati po korisniku (npr. u podešavanjima profila) i primeniti ga pre prvog prikaza stranice.
+- U dev režimu Next.js na stranama `/projects/[projectId]` (i `/board`) u konzoli javlja „Could not validate that a segment in your UI has instant navigation“ (`partialPrefetching`). Postojalo je i pre sekcije 1.10; treba proveriti šta tačno blokira instant navigaciju na tim segmentima.
