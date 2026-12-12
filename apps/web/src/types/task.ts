@@ -23,6 +23,8 @@ export interface Task {
   position: number;
   /** ISO date (YYYY-MM-DD). */
   createdAt: string;
+  /** ISO date (YYYY-MM-DD) the task last moved to DONE; null while it isn't done. */
+  completedAt: string | null;
 }
 
 export interface TaskComment {

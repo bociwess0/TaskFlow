@@ -1,6 +1,7 @@
 import { addDays, getWeekStart, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
 import { canSeeTeamTimesheets, getManagedProjects } from "@/lib/project-access";
 import { getLoggedMinutes, validateTimeEntry } from "@/lib/time-entry-rules";
+import { summarizeTimeEntries } from "@/lib/time-entries";
 import { getTotalAllocation } from "@/lib/utilization";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
@@ -18,13 +19,17 @@ import type {
   TimeEntry,
   TimeEntryInput,
   TimeEntryListItem,
-  TimesheetSummary,
   TimesheetWeek,
 } from "@/types/timesheet";
 
 /** Entries on the "server"; mutations change this list. */
 let timeEntries: TimeEntry[] = [...mockTimeEntries];
 let nextEntryNumber = timeEntries.length + 1;
+
+/** For other mock services that read logged time (reports, dashboard). */
+export function listMockTimeEntries(): TimeEntry[] {
+  return timeEntries;
+}
 
 function toListItem(entry: TimeEntry): TimeEntryListItem {
   return {
@@ -55,17 +60,6 @@ function getWeekEnd(weekStart: string): string {
   return toIsoDate(addDays(parseIsoDate(weekStart), 6));
 }
 
-function getSummary(entries: TimeEntry[]): TimesheetSummary {
-  const minutesOf = (list: TimeEntry[]) => list.reduce((sum, entry) => sum + entry.minutes, 0);
-
-  return {
-    totalMinutes: minutesOf(entries),
-    billableMinutes: minutesOf(entries.filter((entry) => entry.type === "BILLABLE")),
-    nonBillableMinutes: minutesOf(entries.filter((entry) => entry.type === "NON_BILLABLE")),
-    entryCount: entries.length,
-  };
-}
-
 /**
  * The signed-in user's entries in one week, newest first, with totals for the summary cards
  * (GET /timesheets/me?weekStart=YYYY-MM-DD). Like the API: 400 when weekStart is not a valid
@@ -86,7 +80,7 @@ export function getMyTimesheet({ weekStart }: MyTimesheetParams): Promise<Timesh
     weekStart,
     weekEnd,
     entries: entries.map(toListItem),
-    summary: getSummary(entries),
+    summary: summarizeTimeEntries(entries),
   });
 }
 
@@ -139,7 +133,7 @@ export function getTeamTimesheet({
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((member): TeamMemberWeek => {
       const own = entries.filter((entry) => entry.userId === member.id);
-      const summary = getSummary(own);
+      const summary = summarizeTimeEntries(own);
       const dailyMinutes = Array.from({ length: 7 }, (_, day) => {
         const date = toIsoDate(addDays(parseIsoDate(weekStart), day));
         return own
@@ -169,7 +163,7 @@ export function getTeamTimesheet({
     weekEnd,
     projects: managed.map((project) => ({ id: project.id, name: project.name })),
     members,
-    summary: getSummary(entries),
+    summary: summarizeTimeEntries(entries),
   });
 }
 

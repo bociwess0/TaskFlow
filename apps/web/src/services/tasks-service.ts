@@ -1,5 +1,6 @@
 import { compareByDueDate, filterMyTasks } from "@/lib/task-filters";
-import { applyTaskMove, compareTasks } from "@/lib/task-move";
+import { toIsoDate } from "@/lib/dates";
+import { applyTaskMove, compareTasks, getCompletedAt } from "@/lib/task-move";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
 import { dateFromToday, minutesAgo } from "@/services/mock/dates";
@@ -35,6 +36,7 @@ let tasks: Task[] = [
     estimatedHours: 12,
     position: 0,
     createdAt: dateFromToday(-12),
+    completedAt: null,
   },
   {
     id: "t-2",
@@ -49,6 +51,7 @@ let tasks: Task[] = [
     estimatedHours: 6,
     position: 1,
     createdAt: dateFromToday(-11),
+    completedAt: null,
   },
   {
     id: "t-3",
@@ -63,6 +66,7 @@ let tasks: Task[] = [
     estimatedHours: 8,
     position: 2,
     createdAt: dateFromToday(-10),
+    completedAt: null,
   },
   {
     id: "t-4",
@@ -77,6 +81,7 @@ let tasks: Task[] = [
     estimatedHours: null,
     position: 3,
     createdAt: dateFromToday(-9),
+    completedAt: null,
   },
   {
     id: "t-5",
@@ -91,6 +96,7 @@ let tasks: Task[] = [
     estimatedHours: 16,
     position: 0,
     createdAt: dateFromToday(-15),
+    completedAt: null,
   },
   {
     id: "t-6",
@@ -105,6 +111,7 @@ let tasks: Task[] = [
     estimatedHours: 20,
     position: 1,
     createdAt: dateFromToday(-14),
+    completedAt: null,
   },
   {
     id: "t-7",
@@ -119,6 +126,7 @@ let tasks: Task[] = [
     estimatedHours: 6,
     position: 2,
     createdAt: dateFromToday(-13),
+    completedAt: null,
   },
   {
     id: "t-8",
@@ -134,6 +142,7 @@ let tasks: Task[] = [
     estimatedHours: 10,
     position: 0,
     createdAt: dateFromToday(-18),
+    completedAt: null,
   },
   {
     id: "t-9",
@@ -148,6 +157,7 @@ let tasks: Task[] = [
     estimatedHours: 8,
     position: 1,
     createdAt: dateFromToday(-16),
+    completedAt: null,
   },
   {
     id: "t-10",
@@ -162,6 +172,7 @@ let tasks: Task[] = [
     estimatedHours: 4,
     position: 0,
     createdAt: dateFromToday(-22),
+    completedAt: dateFromToday(-19),
   },
   {
     id: "t-11",
@@ -176,6 +187,7 @@ let tasks: Task[] = [
     estimatedHours: 8,
     position: 1,
     createdAt: dateFromToday(-21),
+    completedAt: dateFromToday(-12),
   },
   {
     id: "t-12",
@@ -190,6 +202,7 @@ let tasks: Task[] = [
     estimatedHours: 12,
     position: 2,
     createdAt: dateFromToday(-20),
+    completedAt: dateFromToday(-6),
   },
 
   // Mobile App (p-2)
@@ -206,6 +219,7 @@ let tasks: Task[] = [
     estimatedHours: null,
     position: 0,
     createdAt: dateFromToday(-6),
+    completedAt: null,
   },
   {
     id: "t-14",
@@ -220,6 +234,7 @@ let tasks: Task[] = [
     estimatedHours: 10,
     position: 0,
     createdAt: dateFromToday(-8),
+    completedAt: null,
   },
   {
     id: "t-15",
@@ -234,6 +249,7 @@ let tasks: Task[] = [
     estimatedHours: 3,
     position: 0,
     createdAt: dateFromToday(-7),
+    completedAt: null,
   },
   {
     id: "t-16",
@@ -248,6 +264,7 @@ let tasks: Task[] = [
     estimatedHours: 14,
     position: 0,
     createdAt: dateFromToday(-30),
+    completedAt: dateFromToday(-3),
   },
   {
     id: "t-17",
@@ -262,6 +279,7 @@ let tasks: Task[] = [
     estimatedHours: 12,
     position: 1,
     createdAt: dateFromToday(-9),
+    completedAt: null,
   },
   {
     id: "t-18",
@@ -277,6 +295,7 @@ let tasks: Task[] = [
     estimatedHours: 4,
     position: 1,
     createdAt: dateFromToday(-10),
+    completedAt: null,
   },
   {
     id: "t-19",
@@ -291,6 +310,7 @@ let tasks: Task[] = [
     estimatedHours: 3,
     position: 2,
     createdAt: dateFromToday(-5),
+    completedAt: null,
   },
 
   // Internal Tools (p-3), still in planning
@@ -307,6 +327,7 @@ let tasks: Task[] = [
     estimatedHours: 10,
     position: 0,
     createdAt: dateFromToday(-4),
+    completedAt: null,
   },
   {
     id: "t-21",
@@ -321,6 +342,7 @@ let tasks: Task[] = [
     estimatedHours: 8,
     position: 0,
     createdAt: dateFromToday(-3),
+    completedAt: null,
   },
   {
     id: "t-22",
@@ -335,6 +357,7 @@ let tasks: Task[] = [
     estimatedHours: null,
     position: 1,
     createdAt: dateFromToday(-3),
+    completedAt: null,
   },
 
   // Marketing Website (p-4), completed
@@ -351,6 +374,7 @@ let tasks: Task[] = [
     estimatedHours: 3,
     position: 0,
     createdAt: dateFromToday(-40),
+    completedAt: dateFromToday(-15),
   },
   {
     id: "t-24",
@@ -365,6 +389,7 @@ let tasks: Task[] = [
     estimatedHours: 6,
     position: 1,
     createdAt: dateFromToday(-35),
+    completedAt: dateFromToday(-10),
   },
 
   // CRM System (p-5)
@@ -382,6 +407,7 @@ let tasks: Task[] = [
     estimatedHours: 8,
     position: 0,
     createdAt: dateFromToday(-14),
+    completedAt: null,
   },
   {
     id: "t-26",
@@ -396,6 +422,7 @@ let tasks: Task[] = [
     estimatedHours: 5,
     position: 1,
     createdAt: dateFromToday(-6),
+    completedAt: null,
   },
   {
     id: "t-27",
@@ -410,6 +437,7 @@ let tasks: Task[] = [
     estimatedHours: 16,
     position: 0,
     createdAt: dateFromToday(-12),
+    completedAt: null,
   },
   {
     id: "t-28",
@@ -424,6 +452,7 @@ let tasks: Task[] = [
     estimatedHours: 6,
     position: 0,
     createdAt: dateFromToday(-25),
+    completedAt: dateFromToday(-7),
   },
 
   // HR Portal (p-6), on hold
@@ -440,6 +469,7 @@ let tasks: Task[] = [
     estimatedHours: 2,
     position: 0,
     createdAt: dateFromToday(-20),
+    completedAt: null,
   },
   {
     id: "t-30",
@@ -454,6 +484,7 @@ let tasks: Task[] = [
     estimatedHours: 10,
     position: 0,
     createdAt: dateFromToday(-20),
+    completedAt: null,
   },
 
   // Legacy Intranet (p-7), archived: its tasks are left out of My Tasks
@@ -470,6 +501,7 @@ let tasks: Task[] = [
     estimatedHours: null,
     position: 0,
     createdAt: dateFromToday(-210),
+    completedAt: null,
   },
 ];
 
@@ -542,10 +574,11 @@ export function moveTask(move: TaskMove): Promise<Task> {
     return mockError(new ApiError(404, `Task ${move.taskId} not found`));
   }
 
+  const completedAt = getCompletedAt(task, move.status, toIsoDate(new Date()));
   const projectTasks = applyTaskMove(
     tasks.filter((item) => item.projectId === task.projectId),
     move,
-  );
+  ).map((item) => (item.id === move.taskId ? { ...item, completedAt } : item));
   tasks = [...tasks.filter((item) => item.projectId !== task.projectId), ...projectTasks];
 
   const updated = projectTasks.find((item) => item.id === move.taskId) ?? task;
@@ -587,6 +620,7 @@ export function createTask(input: CreateTaskInput): Promise<Task> {
       (item) => item.projectId === input.projectId && item.status === input.status,
     ).length,
     createdAt: dateFromToday(0),
+    completedAt: input.status === "DONE" ? dateFromToday(0) : null,
   };
   tasks = [...tasks, task];
 
@@ -625,6 +659,7 @@ export function updateTask({ taskId, ...input }: UpdateTaskInput): Promise<Task>
   const moved = projectTasks.find((item) => item.id === taskId) ?? task;
   const updated: Task = {
     ...moved,
+    completedAt: getCompletedAt(task, input.status, toIsoDate(new Date())),
     title: input.title,
     description: input.description,
     priority: input.priority,

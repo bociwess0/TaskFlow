@@ -1,5 +1,18 @@
 import { TASK_STATUSES } from "@/lib/task-status";
-import type { Task, TaskMove } from "@/types/task";
+import type { Task, TaskMove, TaskStatus } from "@/types/task";
+
+/**
+ * Completion date after a status change: today when the task becomes DONE, kept while it stays
+ * DONE and cleared when it leaves DONE. Reports count completed tasks by this date.
+ */
+export function getCompletedAt(
+  task: Pick<Task, "status" | "completedAt">,
+  nextStatus: TaskStatus,
+  today: string,
+): string | null {
+  if (nextStatus !== "DONE") return null;
+  return task.status === "DONE" ? task.completedAt : today;
+}
 
 /** Board order: by status column, then by position within the column. */
 export function compareTasks(a: Task, b: Task): number {
