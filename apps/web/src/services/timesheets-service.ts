@@ -1,4 +1,4 @@
-import { addDays, getWeekStart, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
+import { addDays, getWeekEnd, getWeekStart, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
 import { canSeeTeamTimesheets, getManagedProjects } from "@/lib/project-access";
 import { getLoggedMinutes, validateTimeEntry } from "@/lib/time-entry-rules";
 import { summarizeTimeEntries } from "@/lib/time-entries";
@@ -53,11 +53,6 @@ const WEEK_START_ERROR = "weekStart must be a Monday (YYYY-MM-DD).";
 
 function isWeekStart(value: string): boolean {
   return isIsoDate(value) && getWeekStart(value) === value;
-}
-
-/** Sunday of the week that starts on the given Monday. */
-function getWeekEnd(weekStart: string): string {
-  return toIsoDate(addDays(parseIsoDate(weekStart), 6));
 }
 
 /**

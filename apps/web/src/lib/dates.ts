@@ -33,6 +33,11 @@ export function getWeekStart(isoDate: string): string {
   return toIsoDate(addDays(date, -daysSinceMonday));
 }
 
+/** Sunday of the week that starts on the given Monday. */
+export function getWeekEnd(weekStart: string): string {
+  return toIsoDate(addDays(parseIsoDate(weekStart), 6));
+}
+
 /** The date moved by whole weeks (negative for earlier weeks). */
 export function addWeeks(isoDate: string, weeks: number): string {
   return toIsoDate(addDays(parseIsoDate(isoDate), weeks * 7));

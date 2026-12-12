@@ -745,6 +745,11 @@ export function getTaskComments(taskId: string): Promise<TaskComment[]> {
   return mockResponse(result);
 }
 
+/** All mock comments, for other mock services (e.g. Dashboard activity). */
+export function listMockComments(): TaskComment[] {
+  return comments;
+}
+
 /** Id for the next added comment; mock comments use c-1 … c-7. */
 let nextCommentNumber = 8;
 
