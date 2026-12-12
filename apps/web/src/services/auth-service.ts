@@ -29,6 +29,7 @@ import type {
   DemoAccount,
   Invitation,
   PasswordResetRequest,
+  PasswordResetTokenCheck,
   RegisterInput,
   ResetPasswordInput,
   SignInInput,
@@ -188,13 +189,20 @@ const RESET_TOKEN_ERROR: Record<Exclude<TokenLookup["status"], "valid">, string>
   expired: "This reset link has expired.",
 };
 
-/** Checks a reset link before showing the form (GET /auth/reset-password/:token); 400 if it doesn't work. */
-export function checkPasswordResetToken(token: string): Promise<void> {
+/**
+ * Checks a reset link before showing the form (GET /auth/reset-password/:token) and returns the
+ * account's e-mail; 400 if the link doesn't work.
+ */
+export function checkPasswordResetToken(token: string): Promise<PasswordResetTokenCheck> {
   const lookup = findToken("reset", token);
   if (lookup.status !== "valid") {
     return mockError(new ApiError(400, RESET_TOKEN_ERROR[lookup.status]));
   }
-  return mockResponse(undefined);
+  const user = findStoredUser(lookup.token.userId);
+  if (!user || user.status !== "ACTIVE") {
+    return mockError(new ApiError(400, RESET_TOKEN_ERROR.invalid));
+  }
+  return mockResponse({ email: user.email });
 }
 
 /**

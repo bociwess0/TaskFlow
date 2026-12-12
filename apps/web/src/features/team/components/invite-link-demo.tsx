@@ -3,6 +3,7 @@
 import { Copy } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { MockTabNote } from "@/components/shared/mock-tab-note";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
@@ -37,6 +38,7 @@ export function InviteLinkDemo({ token }: { token: string }) {
             <Link href={path}>Open invite link</Link>
           </Button>
         </span>
+        <MockTabNote />
       </AlertDescription>
     </Alert>
   );

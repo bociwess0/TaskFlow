@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { MockTabNote } from "@/components/shared/mock-tab-note";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
 import { useRequestPasswordReset } from "@/features/auth/hooks/use-password-reset";
@@ -39,13 +40,14 @@ export function ForgotPasswordForm() {
           {demoToken && (
             <Alert className="border-dashed px-3 py-2.5">
               <AlertTitle>Demo only: e-mail isn&apos;t set up yet</AlertTitle>
-              <AlertDescription>
+              <AlertDescription className="flex flex-col gap-2">
                 <Link
                   href={`/reset-password?token=${encodeURIComponent(demoToken)}`}
                   className="font-medium text-primary underline underline-offset-4"
                 >
                   Open the reset link
                 </Link>
+                <MockTabNote />
               </AlertDescription>
             </Alert>
           )}

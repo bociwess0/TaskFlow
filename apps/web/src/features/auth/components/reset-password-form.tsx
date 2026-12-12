@@ -58,15 +58,18 @@ function ResetWithToken({ token }: { token: string }) {
     return <InvalidLink message={tokenCheck.error.message} />;
   }
 
-  return <NewPasswordForm token={token} resetPassword={resetPassword} />;
+  return (
+    <NewPasswordForm token={token} email={tokenCheck.data.email} resetPassword={resetPassword} />
+  );
 }
 
 interface NewPasswordFormProps {
   token: string;
+  email: string;
   resetPassword: ReturnType<typeof useResetPassword>;
 }
 
-function NewPasswordForm({ token, resetPassword }: NewPasswordFormProps) {
+function NewPasswordForm({ token, email, resetPassword }: NewPasswordFormProps) {
   const id = useId();
   const { register, handleSubmit, formState } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
@@ -74,7 +77,7 @@ function NewPasswordForm({ token, resetPassword }: NewPasswordFormProps) {
   });
 
   return (
-    <AuthCard title="Set a new password" description="Choose a password you don't use elsewhere.">
+    <AuthCard title="Set a new password" description={`Set a new password for ${email}.`}>
       <form
         onSubmit={handleSubmit(({ password }) => resetPassword.mutate({ token, password }))}
         noValidate

@@ -147,7 +147,7 @@ Grana `feature/auth`, spojena u `main` · dizajn `01-login.png` · rute u grupi 
 | 1 | `(auth)` layout (panel sa SVG ilustracijom), `LoginForm`, mock lozinke i mock sesija (cookie), `signIn` / `signOut`, demo nalozi | ✓ | `feat(auth): add auth layout, login and mock session` |
 | 2 | `proxy.ts` (zaštita ruta, `?next=`), odjava u korisničkom meniju, 401 vodi na prijavu | ✓ | `feat(auth): add route protection and logout` |
 | 3 | Registracija (samo kad je `allowRegistration` uključen), `getAuthSettings` | ✓ | `feat(auth): add registration` |
-| 4 | Zaboravljena i nova lozinka (jednokratni token 30 min) | ✓ | `feat(auth): add password reset` |
+| 4 | Zaboravljena i nova lozinka (jednokratni token 30 min) | ✓ | `feat(auth): add password reset`, `fix(auth): make reset link check return data` |
 | 5 | Prihvatanje pozivnice (token 7 dana, demo link) | ✓ | `feat(auth): add invitation acceptance` |
 | 6 | Interfejs prema ulozi (Team, Resources) i 403 u servisima | ✓ | `feat(auth): adapt actions to user role` |
 | 7 | Završetak sekcije | ✓ | `docs: mark auth section as done` |

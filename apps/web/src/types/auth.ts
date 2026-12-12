@@ -35,6 +35,11 @@ export interface PasswordResetRequest {
   demoToken: string | null;
 }
 
+/** A reset link that still works (GET /auth/reset-password/:token): whose password it resets. */
+export interface PasswordResetTokenCheck {
+  email: string;
+}
+
 /** Body of POST /auth/reset-password. */
 export interface ResetPasswordInput {
   token: string;
