@@ -15,6 +15,7 @@ import {
 } from "@/features/reports/components/report-chart-card";
 import { toHours } from "@/lib/report-metrics";
 import { TASK_STATUS_COLOR, TASK_STATUS_LABEL, TASK_STATUSES } from "@/lib/task-status";
+import { cn } from "@/lib/utils";
 import type { Report } from "@/types/report";
 
 /*
@@ -74,7 +75,7 @@ const statusConfig = Object.fromEntries(
   ]),
 ) satisfies ChartConfig;
 
-/** Donut of tasks by status, with a status breakdown per member below it. */
+/** Donut of tasks by status. */
 export function TasksByStatusChart({ report }: { report: Report }) {
   const segments = TASK_STATUSES.map((status) => ({
     status,
@@ -89,89 +90,101 @@ export function TasksByStatusChart({ report }: { report: Report }) {
       isEmpty={total === 0}
       emptyMessage="No tasks in this period."
     >
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
-          <div className="relative size-44 shrink-0">
-            <ChartContainer config={statusConfig} className="aspect-square size-full">
-              <PieChart>
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent nameKey="status" hideLabel />}
-                />
-                <Pie
-                  data={segments}
-                  dataKey="count"
-                  nameKey="status"
-                  innerRadius="62%"
-                  outerRadius="100%"
-                  strokeWidth={0}
-                >
-                  {segments.map((segment) => (
-                    <Cell key={segment.status} fill={`var(--color-${segment.status})`} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ChartContainer>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-bold tracking-tight">{total}</span>
-              <span className="text-xs text-muted-foreground">Tasks</span>
-            </div>
+      <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
+        <div className="relative size-44 shrink-0">
+          <ChartContainer config={statusConfig} className="aspect-square size-full">
+            <PieChart>
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent nameKey="status" hideLabel />}
+              />
+              <Pie
+                data={segments}
+                dataKey="count"
+                nameKey="status"
+                innerRadius="62%"
+                outerRadius="100%"
+                strokeWidth={0}
+              >
+                {segments.map((segment) => (
+                  <Cell key={segment.status} fill={`var(--color-${segment.status})`} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-3xl font-bold tracking-tight">{total}</span>
+            <span className="text-xs text-muted-foreground">Tasks</span>
           </div>
-          <ul className="flex w-full flex-col gap-3">
-            {segments.map((segment) => (
-              <li key={segment.status} className="flex items-center gap-2 text-sm">
-                <span
-                  className="size-2.5 rounded-full"
-                  style={{ backgroundColor: TASK_STATUS_COLOR[segment.status] }}
-                  aria-hidden
-                />
-                <span className="flex-1 text-muted-foreground">
-                  {TASK_STATUS_LABEL[segment.status]}
-                </span>
-                <span className="font-semibold">{segment.count}</span>
-              </li>
-            ))}
-          </ul>
         </div>
-
-        {report.tasksByMember.length > 0 && (
-          <div className="flex flex-col gap-3 border-t pt-4">
-            <h3 className="text-sm font-medium">By member</h3>
-            <ul className="flex flex-col gap-3">
-              {report.tasksByMember.map((row) => (
-                <li key={row.member.id} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="truncate">{row.member.name}</span>
-                    <span className="shrink-0 text-muted-foreground tabular-nums">
-                      {row.total} {row.total === 1 ? "task" : "tasks"}
-                    </span>
-                  </div>
-                  {/* One bar per member, split by status in the status colors. */}
-                  <div
-                    className="flex h-2 overflow-hidden rounded-full bg-muted"
-                    role="img"
-                    aria-label={TASK_STATUSES.map(
-                      (status) => `${TASK_STATUS_LABEL[status]} ${row.counts[status]}`,
-                    ).join(", ")}
-                  >
-                    {TASK_STATUSES.map((status) =>
-                      row.counts[status] > 0 ? (
-                        <span
-                          key={status}
-                          style={{
-                            width: `${(row.counts[status] / row.total) * 100}%`,
-                            backgroundColor: TASK_STATUS_COLOR[status],
-                          }}
-                        />
-                      ) : null,
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <ul className="flex w-full flex-col gap-3">
+          {segments.map((segment) => (
+            <li key={segment.status} className="flex items-center gap-2 text-sm">
+              <span
+                className="size-2.5 rounded-full"
+                style={{ backgroundColor: TASK_STATUS_COLOR[segment.status] }}
+                aria-hidden
+              />
+              <span className="flex-1 text-muted-foreground">
+                {TASK_STATUS_LABEL[segment.status]}
+              </span>
+              <span className="font-semibold">{segment.count}</span>
+            </li>
+          ))}
+        </ul>
       </div>
+    </ReportChartCard>
+  );
+}
+
+/** Tasks per member, each as a bar split by status in the status colors. */
+export function TasksByMemberChart({ report }: { report: Report }) {
+  return (
+    <ReportChartCard
+      title="Tasks by Member"
+      description="Tasks active in this period, by status"
+      isEmpty={report.tasksByMember.length === 0}
+      emptyMessage="No tasks in this period."
+    >
+      {/* Same height as the other charts; a long member list scrolls. */}
+      <ul
+        className={cn(
+          REPORT_CHART_HEIGHT_CLASS,
+          "flex flex-col gap-3 overflow-y-auto rounded-sm pr-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        )}
+        tabIndex={0}
+        aria-label="Tasks by member"
+      >
+        {report.tasksByMember.map((row) => (
+          <li key={row.member.id} className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span className="truncate">{row.member.name}</span>
+              <span className="shrink-0 text-muted-foreground tabular-nums">
+                {row.total} {row.total === 1 ? "task" : "tasks"}
+              </span>
+            </div>
+            <div
+              className="flex h-2 shrink-0 overflow-hidden rounded-full bg-muted"
+              role="img"
+              aria-label={TASK_STATUSES.map(
+                (status) => `${TASK_STATUS_LABEL[status]} ${row.counts[status]}`,
+              ).join(", ")}
+            >
+              {TASK_STATUSES.map((status) =>
+                row.counts[status] > 0 ? (
+                  <span
+                    key={status}
+                    style={{
+                      width: `${(row.counts[status] / row.total) * 100}%`,
+                      backgroundColor: TASK_STATUS_COLOR[status],
+                    }}
+                  />
+                ) : null,
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
     </ReportChartCard>
   );
 }
@@ -243,6 +256,7 @@ export function EstimatedVsActualChart({ report }: { report: Report }) {
 
   return (
     <ReportChartCard
+      className="lg:col-span-2"
       title="Estimated vs Actual"
       description="Task estimates and logged hours per project"
       isEmpty={data.length === 0}

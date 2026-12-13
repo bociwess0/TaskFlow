@@ -12,6 +12,7 @@ import {
   EstimatedVsActualChart,
   HoursByMemberChart,
   ProjectProgressChart,
+  TasksByMemberChart,
   TasksByStatusChart,
 } from "@/features/reports/components/report-charts";
 import { ReportSummary, ReportSummarySkeleton } from "@/features/reports/components/report-summary";
@@ -23,7 +24,8 @@ import { isClientError } from "@/services/api-error";
 import type { Report, ReportScope } from "@/types/report";
 
 /** Two charts per row on wide screens, one under the other on smaller ones. */
-const CHART_GRID_CLASS = "grid items-start gap-6 lg:grid-cols-2";
+/** Two cards per row from lg; cards in a row stretch to the same height. */
+const CHART_GRID_CLASS = "grid gap-6 lg:grid-cols-2";
 
 const SCOPE_TEXT: Record<ReportScope, { icon: LucideIcon; text: string }> = {
   organization: { icon: Building2, text: "Whole organization" },
@@ -85,6 +87,7 @@ export function ReportView() {
       <div className={CHART_GRID_CLASS}>
         <ProjectProgressChart report={data} />
         <TasksByStatusChart report={data} />
+        <TasksByMemberChart report={data} />
         <HoursByMemberChart report={data} />
         <EstimatedVsActualChart report={data} />
       </div>
@@ -102,6 +105,7 @@ export function ReportViewSkeleton() {
         {Array.from({ length: 4 }, (_, index) => (
           <ReportChartCardSkeleton key={index} />
         ))}
+        <ReportChartCardSkeleton className="lg:col-span-2" />
       </div>
     </div>
   );
