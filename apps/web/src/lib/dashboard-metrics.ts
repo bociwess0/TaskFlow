@@ -1,9 +1,10 @@
 import { addMonths, getMonthRange, toMonth } from "@/lib/calendar";
-import { addDays, parseIsoDate, toIsoDate } from "@/lib/dates";
+import { addDays, addWeeks, getWeekStart, parseIsoDate, toIsoDate } from "@/lib/dates";
 import { getTasksCompletedInPeriod } from "@/lib/report-metrics";
 import { compareByDueDate } from "@/lib/task-filters";
 import type { ActivityItem, ProjectProgressPoint, StatTrend } from "@/types/dashboard";
 import type { Project } from "@/types/project";
+import type { DateRange } from "@/types/resource";
 import type { Task, TaskComment } from "@/types/task";
 
 /*
@@ -78,6 +79,31 @@ export function getUpcomingDeadlineTasks<T extends Task>(tasks: T[], today: stri
 /** The date a week before. */
 export function getWeekBefore(isoDate: string): string {
   return toIsoDate(addDays(parseIsoDate(isoDate), -7));
+}
+
+/**
+ * The current week up to today and the same part of last week, for a fair comparison: on a
+ * Wednesday, Monday–Wednesday of this week and Monday–Wednesday of last week.
+ */
+export function getWeekToDateRanges(today: string): { current: DateRange; previous: DateRange } {
+  const start = getWeekStart(today);
+  return {
+    current: { start, end: today },
+    previous: { start: addWeeks(start, -1), end: addWeeks(today, -1) },
+  };
+}
+
+/**
+ * Change in logged time from the same part of last week. None while nothing is logged this
+ * week yet: early in the week "down 100%" says nothing useful.
+ */
+export function getWeekToDateTrend(
+  currentMinutes: number,
+  previousMinutes: number,
+): StatTrend | undefined {
+  return currentMinutes > 0
+    ? getTrend(currentMinutes, previousMinutes, "percent", "from this time last week")
+    : undefined;
 }
 
 type ActivityProject = Pick<Project, "id" | "name" | "createdAt" | "managerId">;

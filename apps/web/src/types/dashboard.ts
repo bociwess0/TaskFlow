@@ -19,7 +19,10 @@ export interface DashboardStats {
   activeProjects: DashboardStat;
   openTasks: DashboardStat;
   teamMembers: DashboardStat;
-  /** The signed-in user's logged minutes in the current week (trend in percent). */
+  /**
+   * The signed-in user's logged minutes in the current week so far; the trend (in percent)
+   * compares them with the same days of last week, and is missing while the week has none.
+   */
   minutesThisWeek: DashboardStat;
 }
 

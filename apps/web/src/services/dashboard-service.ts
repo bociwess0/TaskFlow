@@ -5,8 +5,10 @@ import {
   getTasksOpenOn,
   getTrend,
   getUpcomingDeadlineTasks,
+  getWeekToDateRanges,
+  getWeekToDateTrend,
 } from "@/lib/dashboard-metrics";
-import { addWeeks, getWeekEnd, getWeekStart, toIsoDate } from "@/lib/dates";
+import { toIsoDate } from "@/lib/dates";
 import { getProjectsInScope } from "@/lib/project-access";
 import { countTasksByStatus } from "@/lib/report-metrics";
 import { getEntriesInRange, summarizeTimeEntries } from "@/lib/time-entries";
@@ -24,6 +26,7 @@ import type {
   TaskDistribution,
   UpcomingDeadline,
 } from "@/types/dashboard";
+import type { DateRange } from "@/types/resource";
 
 /*
  * Dashboard (GET /dashboard/...) from mock projects, tasks, comments and time entries, in the
@@ -49,10 +52,9 @@ function getScope() {
   return { user, projects, projectIds, tasks };
 }
 
-/** Minutes the user logged in the week that starts on weekStart. */
-function getUserMinutes(userId: string, weekStart: string): number {
-  const week = { start: weekStart, end: getWeekEnd(weekStart) };
-  const entries = getEntriesInRange(listMockTimeEntries(), week).filter(
+/** Minutes the user logged in the date range. */
+function getUserMinutes(userId: string, range: DateRange): number {
+  const entries = getEntriesInRange(listMockTimeEntries(), range).filter(
     (entry) => entry.userId === userId,
   );
   return summarizeTimeEntries(entries).totalMinutes;
@@ -79,9 +81,10 @@ export function getDashboardStats(): Promise<DashboardStats> {
     (item) => item.status === "ACTIVE" && (user.role === "ADMIN" || memberIds.has(item.id)),
   ).length;
 
-  const weekStart = getWeekStart(now);
-  const minutesThisWeek = getUserMinutes(user.id, weekStart);
-  const minutesLastWeek = getUserMinutes(user.id, addWeeks(weekStart, -1));
+  // This week so far against the same days of last week, not the whole of last week.
+  const weeks = getWeekToDateRanges(now);
+  const minutesThisWeek = getUserMinutes(user.id, weeks.current);
+  const minutesLastWeek = getUserMinutes(user.id, weeks.previous);
 
   return mockResponse({
     activeProjects: {
@@ -93,7 +96,7 @@ export function getDashboardStats(): Promise<DashboardStats> {
     teamMembers: { value: teamMembers },
     minutesThisWeek: {
       value: minutesThisWeek,
-      trend: getTrend(minutesThisWeek, minutesLastWeek, "percent", "from last week"),
+      trend: getWeekToDateTrend(minutesThisWeek, minutesLastWeek),
     },
   });
 }

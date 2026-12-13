@@ -57,6 +57,9 @@ export function StatsGrid() {
         label="Hours This Week"
         value={formatDuration(stats.minutesThisWeek.value)}
         trend={stats.minutesThisWeek.trend}
+        description={
+          stats.minutesThisWeek.value === 0 ? "No hours logged yet this week" : undefined
+        }
         icon={Timer}
         tone="success"
       />
