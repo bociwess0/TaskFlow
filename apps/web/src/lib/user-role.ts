@@ -20,3 +20,8 @@ export const ROLE_TONE: Record<Role, StatusTone> = {
 export function canManageOrganization(user: { role: Role }): boolean {
   return user.role === "ADMIN";
 }
+
+/** Inviting members, changing roles and deactivating accounts are for admins only. */
+export function canManageUsers(user: { role: Role }): boolean {
+  return user.role === "ADMIN";
+}

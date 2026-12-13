@@ -14,7 +14,11 @@ export function useCreateTask(projectId: string) {
     mutationFn: (input: TaskInput) => createTask({ ...input, projectId }),
     onSuccess: () => {
       toast.success("Task created");
-      return queryClient.invalidateQueries({ queryKey: taskKeys.projectList(projectId) });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: taskKeys.projectList(projectId) }),
+        // A task assigned to the user also shows in My Tasks.
+        queryClient.invalidateQueries({ queryKey: taskKeys.mine() }),
+      ]);
     },
     onError: (error) => {
       toast.error("Could not create the task.", { description: error.message });

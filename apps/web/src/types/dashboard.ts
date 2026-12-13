@@ -11,23 +11,27 @@ export interface StatTrend {
 
 export interface DashboardStat {
   value: number;
-  trend: StatTrend;
+  /** Only when there is data to compare with. */
+  trend?: StatTrend;
 }
 
 export interface DashboardStats {
   activeProjects: DashboardStat;
   openTasks: DashboardStat;
   teamMembers: DashboardStat;
-  /** Logged hours in the current week. */
-  hoursThisWeek: DashboardStat;
+  /**
+   * The signed-in user's logged minutes in the current week so far; the trend (in percent)
+   * compares them with the same days of last week, and is missing while the week has none.
+   */
+  minutesThisWeek: DashboardStat;
 }
 
 export interface ProjectProgressPoint {
   /** Month start as ISO date (YYYY-MM-DD). */
   month: string;
-  /** Average progress (%) of completed projects. */
+  /** Tasks moved to Done in the month. */
   completed: number;
-  /** Average progress (%) of projects in progress. */
+  /** Tasks open (not done) at the end of the month; for the current month, today. */
   inProgress: number;
 }
 

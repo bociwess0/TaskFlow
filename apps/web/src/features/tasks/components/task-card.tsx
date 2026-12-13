@@ -1,9 +1,8 @@
-import { CalendarDays, CircleCheck, Flag, UserRound } from "lucide-react";
+import { CircleCheck, Flag, UserRound } from "lucide-react";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { daysUntil, formatShortIsoDate } from "@/lib/format";
-import { getTaskLabelTone } from "@/lib/task-labels";
+import { TaskDueDate } from "@/features/tasks/components/task-due-date";
+import { TaskLabels } from "@/features/tasks/components/task-labels";
 import { TASK_PRIORITY_LABEL, TASK_PRIORITY_TEXT_CLASS } from "@/lib/task-priority";
 import { cn } from "@/lib/utils";
 import type { Task } from "@/types/task";
@@ -21,17 +20,7 @@ export function TaskCard({ task }: TaskCardProps) {
       <div className="flex flex-col gap-3">
         <h3 className="text-sm leading-snug font-semibold">{task.title}</h3>
 
-        {task.labels.length > 0 && (
-          <ul aria-label="Labels" className="flex flex-wrap gap-1.5">
-            {task.labels.map((label) => (
-              <li key={label}>
-                <Badge variant={getTaskLabelTone(label)} className="rounded-md">
-                  {label}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        )}
+        <TaskLabels labels={task.labels} />
 
         <div className="flex items-center justify-between gap-2">
           <TaskDue task={task} />
@@ -56,24 +45,8 @@ function TaskDue({ task }: TaskCardProps) {
     return <CircleCheck className="size-4 text-success" role="img" aria-label="Completed" />;
   }
 
-  if (!task.dueDate) {
-    return <span />;
-  }
-
-  const isOverdue = daysUntil(task.dueDate) < 0;
-
-  return (
-    <p
-      className={cn(
-        "flex items-center gap-1.5 text-xs",
-        isOverdue ? "font-medium text-danger" : "text-muted-foreground",
-      )}
-    >
-      <CalendarDays className="size-3.5 shrink-0" aria-hidden />
-      <span className="sr-only">{isOverdue ? "Overdue, due " : "Due "}</span>
-      <time dateTime={task.dueDate}>{formatShortIsoDate(task.dueDate)}</time>
-    </p>
-  );
+  // An empty span keeps the flag and avatar on the right.
+  return task.dueDate ? <TaskDueDate task={task} /> : <span />;
 }
 
 function TaskAssignee({ assignee }: Pick<Task, "assignee">) {

@@ -21,6 +21,8 @@ import {
 import { EditMemberDialog } from "@/features/team/components/edit-member-dialog";
 import { useTeamFilters } from "@/features/team/hooks/use-team-filters";
 import { useTeamMembers } from "@/features/team/hooks/use-team-members";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { canManageUsers } from "@/lib/user-role";
 import { cn } from "@/lib/utils";
 import type { TeamMember } from "@/types/team";
 
@@ -36,6 +38,9 @@ export function TeamMembersTable() {
   const { params, hasFilters, clearFilters } = useTeamFilters();
   const { data: members, isPending, isError, isPlaceholderData, refetch } = useTeamMembers(params);
   const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
+  const { data: currentUser } = useCurrentUser();
+  // Editing and deactivating members is for admins only (the service also refuses others).
+  const canEdit = currentUser ? canManageUsers(currentUser) : false;
 
   if (isPending) {
     return <TeamMembersTableSkeleton />;
@@ -77,7 +82,11 @@ export function TeamMembersTable() {
           aria-busy={isPlaceholderData}
         >
           {members.map((member) => (
-            <MemberRow key={member.id} member={member} onEdit={() => setEditingMember(member)} />
+            <MemberRow
+              key={member.id}
+              member={member}
+              onEdit={canEdit ? () => setEditingMember(member) : undefined}
+            />
           ))}
         </TableBody>
       </TableCard>
@@ -122,7 +131,8 @@ function TableCard({ children }: { children: ReactNode }) {
 
 interface MemberRowProps {
   member: TeamMember;
-  onEdit: () => void;
+  /** Missing for non-admins, who see the table without actions. */
+  onEdit?: () => void;
 }
 
 function MemberRow({ member, onEdit }: MemberRowProps) {
@@ -146,14 +156,16 @@ function MemberRow({ member, onEdit }: MemberRowProps) {
         <StatusBadge status={member.status} />
       </TableCell>
       <TableCell className={LAST_CELL}>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          aria-label={`Edit ${member.name}`}
-          onClick={onEdit}
-        >
-          <Pencil />
-        </Button>
+        {onEdit && (
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={`Edit ${member.name}`}
+            onClick={onEdit}
+          >
+            <Pencil />
+          </Button>
+        )}
       </TableCell>
     </TableRow>
   );

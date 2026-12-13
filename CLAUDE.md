@@ -60,7 +60,7 @@ taskflow/
 | danger | `#DD314C` | kašnjenje, preopterećenje |
 | accent | `#7C3AED` | ikonice i oznake |
 
-Svetla radna površina, tamni sidebar, kartice sa zaobljenim ivicama i suptilnim senkama. Font: Inter (preko `next/font`).
+Svetla radna površina, tamni sidebar, kartice sa zaobljenim ivicama i suptilnim senkama. Font: Poppins (preko `next/font`).
 
 ## Git
 - `main` uvek mora da se build-uje.

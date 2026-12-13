@@ -5,7 +5,9 @@ import {
   getTotalAllocation,
   getUtilizationStatus,
 } from "@/lib/utilization";
+import { canAllocateResources, canSeeAllResources, managesProject } from "@/lib/project-access";
 import { ApiError } from "@/services/api-error";
+import { getMockCurrentUser } from "@/services/auth-service";
 import { mockAllocations } from "@/services/mock/allocations";
 import { mockError, mockResponse } from "@/services/mock-response";
 import { getMockUtilizationThresholds } from "@/services/organization-service";
@@ -114,13 +116,20 @@ function getSummary(members: MemberUtilization[]): ResourceSummary {
 /**
  * Utilization of every active member and project in the period that contains today. Invited
  * and deactivated users are left out. On the backend the calculation is done by the ASP.NET Core
- * service; NestJS returns its result.
+ * service; NestJS returns its result. A team member gets only their own row and no projects.
  */
 export function getResourceOverview({ period }: ResourceOverviewParams): Promise<ResourceOverview> {
   const range = getPeriodRange(period);
-  const activeUsers = listMockUsers().filter((user) => user.status === "ACTIVE");
+  const currentUser = getMockCurrentUser();
+  // A team member sees only their own utilization (access matrix: "samo lično").
+  const activeUsers = listMockUsers().filter(
+    (user) =>
+      user.status === "ACTIVE" && (canSeeAllResources(currentUser) || user.id === currentUser.id),
+  );
   const members = activeUsers.map((user) => getMemberUtilization(user, range));
-  const projects = getProjectUtilizations(activeUsers, range);
+  const projects = canSeeAllResources(currentUser)
+    ? getProjectUtilizations(activeUsers, range)
+    : [];
 
   return mockResponse({ period, range, members, projects, summary: getSummary(members) });
 }
@@ -133,6 +142,17 @@ type AllocationValidation = { error: ApiError } | { error: null; user: User; pro
  * Returns the member and project when the input is valid.
  */
 function validateAllocation(input: CreateAllocationInput): AllocationValidation {
+  // Access first, like the API: admins and project managers, on projects they manage.
+  const currentUser = getMockCurrentUser();
+  const managedProject = findMockProject(input.projectId);
+  if (
+    !canAllocateResources(currentUser) ||
+    (managedProject && !managesProject(currentUser, managedProject))
+  ) {
+    return {
+      error: new ApiError(403, "You can only allocate members to projects you manage."),
+    };
+  }
   const user = listMockUsers().find((item) => item.id === input.userId);
   const project = findMockProject(input.projectId);
 

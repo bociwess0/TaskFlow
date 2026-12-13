@@ -5,7 +5,7 @@ import { findMockProject } from "@/services/projects-service";
 import { findMockTask } from "@/services/tasks-service";
 import type { TimeEntry, TimeEntryType } from "@/types/timesheet";
 
-const { bogdan, ivan, marko, sara } = mockUsers;
+const { ana, bogdan, ivan, marko, sara } = mockUsers;
 
 interface EntrySeed {
   projectId: string;
@@ -236,6 +236,38 @@ const ivanWeek: WeekTemplate = [
   [],
 ];
 
+// Ana works on E-commerce Platform (p-1) and CRM System (p-5).
+const anaWeek: WeekTemplate = [
+  [
+    {
+      projectId: "p-1",
+      taskId: "t-8",
+      minutes: 300,
+      type: B,
+      description: "Checkout layout fixes",
+    },
+    { projectId: "p-5", taskId: null, minutes: 60, type: NB, description: "CRM sprint planning" },
+  ],
+  [
+    {
+      projectId: "p-5",
+      taskId: "t-27",
+      minutes: 360,
+      type: B,
+      description: "Pipeline drag and drop",
+    },
+  ],
+  [
+    { projectId: "p-1", taskId: "t-1", minutes: 240, type: B, description: "Catalog wireframes" },
+    { projectId: "p-5", taskId: "t-25", minutes: 120, type: B, description: "Lead scoring draft" },
+  ],
+  [
+    { projectId: "p-5", taskId: "t-27", minutes: 300, type: B, description: "Deal cards" },
+    { projectId: "p-1", taskId: null, minutes: 60, type: NB, description: "Design review" },
+  ],
+  [{ projectId: "p-1", taskId: "t-8", minutes: 180, type: B, description: "Small screen QA" }],
+];
+
 interface WeekPlan {
   userId: string;
   /** 0 is the current week, 1 the previous one... */
@@ -253,6 +285,8 @@ const plans: WeekPlan[] = [
   { userId: sara.id, weeksAgo: 1, template: saraWeek },
   { userId: sara.id, weeksAgo: 0, template: saraWeek },
   { userId: ivan.id, weeksAgo: 1, template: ivanWeek },
+  { userId: ana.id, weeksAgo: 1, template: anaWeek },
+  { userId: ana.id, weeksAgo: 0, template: anaWeek },
 ];
 
 /**

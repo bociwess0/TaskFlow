@@ -5,6 +5,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { StatCard, StatCardSkeleton } from "@/components/shared/stat-card";
 import { Card } from "@/components/ui/card";
 import { useDashboardStats } from "@/features/dashboard/hooks/use-dashboard-queries";
+import { formatDuration } from "@/lib/format";
 
 const GRID_CLASS = "grid gap-4 sm:grid-cols-2 xl:grid-cols-4";
 
@@ -41,7 +42,7 @@ export function StatsGrid() {
       <StatCard
         label="Open Tasks"
         value={stats.openTasks.value}
-        trend={{ ...stats.openTasks.trend, increaseIsPositive: false }}
+        trend={stats.openTasks.trend && { ...stats.openTasks.trend, increaseIsPositive: false }}
         icon={ListTodo}
         tone="highlight"
       />
@@ -54,8 +55,11 @@ export function StatsGrid() {
       />
       <StatCard
         label="Hours This Week"
-        value={`${stats.hoursThisWeek.value}h`}
-        trend={stats.hoursThisWeek.trend}
+        value={formatDuration(stats.minutesThisWeek.value)}
+        trend={stats.minutesThisWeek.trend}
+        description={
+          stats.minutesThisWeek.value === 0 ? "No hours logged yet this week" : undefined
+        }
         icon={Timer}
         tone="success"
       />

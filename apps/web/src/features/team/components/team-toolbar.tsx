@@ -10,14 +10,18 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InviteMemberDialog } from "@/features/team/components/invite-member-dialog";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { useTeamFilters } from "@/features/team/hooks/use-team-filters";
-import { ROLE_LABEL, ROLES } from "@/lib/user-role";
+import { canManageUsers, ROLE_LABEL, ROLES } from "@/lib/user-role";
 import type { Role } from "@/types/user";
 
 const ALL_ROLES = "ALL";
 
 export function TeamToolbar() {
   const { params, setParams } = useTeamFilters();
+  const { data: currentUser } = useCurrentUser();
+  // Inviting members is for admins only (the service also refuses others).
+  const canInvite = currentUser ? canManageUsers(currentUser) : false;
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -50,7 +54,7 @@ export function TeamToolbar() {
           </SelectContent>
         </Select>
 
-        <InviteMemberDialog />
+        {canInvite && <InviteMemberDialog />}
       </div>
     </div>
   );

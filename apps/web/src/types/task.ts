@@ -1,3 +1,4 @@
+import type { Project } from "@/types/project";
 import type { UserSummary } from "@/types/user";
 
 export type TaskStatus = "TODO" | "IN_PROGRESS" | "REVIEW" | "DONE";
@@ -22,6 +23,8 @@ export interface Task {
   position: number;
   /** ISO date (YYYY-MM-DD). */
   createdAt: string;
+  /** ISO date (YYYY-MM-DD) the task last moved to DONE; null while it isn't done. */
+  completedAt: string | null;
 }
 
 export interface TaskComment {
@@ -49,6 +52,33 @@ export interface TaskFilters {
   assignee: string[];
   label: string[];
   due: TaskDueFilter[];
+}
+
+/** My Tasks status filter: one status, or "all" to include done tasks. */
+export type MyTaskStatusFilter = TaskStatus | "all";
+
+/** Query parameters of My Tasks (GET /tasks/me); every given filter must match. */
+export interface MyTaskFilters {
+  /** Matches the title. */
+  q?: string;
+  /** Without a status only open tasks (To Do, In Progress, Review) are returned. */
+  status?: MyTaskStatusFilter;
+  priority?: Priority;
+  projectId?: string;
+  due?: TaskDueFilter;
+}
+
+/** A task in My Tasks, with the name of its project. */
+export interface MyTask extends Task {
+  projectName: string;
+}
+
+/** My Tasks (GET /tasks/me): the signed-in user's tasks on projects that aren't archived. */
+export interface MyTaskList {
+  /** Done tasks last; within each group nearest due date first, tasks without one last. */
+  tasks: MyTask[];
+  /** Projects of all the user's tasks (before filtering), by name, for the project filter. */
+  projects: Pick<Project, "id" | "name">[];
 }
 
 /** Task fields the user fills in, the same for creating and editing a task. */

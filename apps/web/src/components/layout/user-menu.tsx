@@ -1,6 +1,6 @@
 "use client";
 
-import { Settings } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { SETTINGS_NAV_ITEM } from "@/components/layout/nav-items";
 import { UserAvatar } from "@/components/shared/user-avatar";
@@ -13,10 +13,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSignOut } from "@/features/auth/hooks/use-sign-out";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
 export function UserMenu() {
   const { data: user, isPending, isError } = useCurrentUser();
+  const signOut = useSignOut();
 
   if (isPending) {
     return <Skeleton className="size-9 rounded-full" />;
@@ -45,6 +47,11 @@ export function UserMenu() {
             <Settings />
             Settings
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled={signOut.isPending} onSelect={() => signOut.mutate()}>
+          <LogOut />
+          Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -13,7 +13,7 @@ export function useInviteMember() {
 
   return useMutation({
     mutationFn: (input: InviteMemberInput) => inviteMember(input),
-    onSuccess: (member) => {
+    onSuccess: ({ member }) => {
       toast.success(`Invitation sent to ${member.email}`);
       return queryClient.invalidateQueries({ queryKey: teamKeys.lists() });
     },

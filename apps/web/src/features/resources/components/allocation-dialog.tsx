@@ -38,7 +38,9 @@ import {
   toAllocationInput,
 } from "@/features/resources/schemas";
 import { useTeamMembers } from "@/features/team/hooks/use-team-members";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { toIsoDate } from "@/lib/dates";
+import { canAllocateResources, getManagedProjects } from "@/lib/project-access";
 import { ALLOCATING_PROJECT_STATUSES } from "@/lib/utilization";
 
 const CONTROL_CLASS = "h-10 bg-card";
@@ -47,6 +49,12 @@ const SELECT_TRIGGER_CLASS = "w-full bg-card px-3 data-[size=default]:h-10";
 /** Allocate Member button with its dialog. The form mounts on open, so it always starts empty. */
 export function AllocationDialog() {
   const [open, setOpen] = useState(false);
+  const { data: currentUser } = useCurrentUser();
+
+  // Only admins and project managers allocate members (the service also refuses others).
+  if (!currentUser || !canAllocateResources(currentUser)) {
+    return null;
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -74,6 +82,7 @@ function AllocationForm({ onAllocated }: { onAllocated: () => void }) {
   const createAllocation = useCreateAllocation();
   const { data: teamMembers, isPending: membersPending } = useTeamMembers();
   const { data: allProjects, isPending: projectsPending } = useProjects();
+  const { data: currentUser } = useCurrentUser();
 
   const { register, control, handleSubmit, getValues, setValue, reset, formState } =
     useForm<AllocationFormValues>({
@@ -87,8 +96,12 @@ function AllocationForm({ onAllocated }: { onAllocated: () => void }) {
   const { check, isCurrent } = useLiveAllocationCheck(input);
 
   const members = teamMembers?.filter((member) => member.status === "ACTIVE") ?? [];
-  const allocatingProjects =
-    allProjects?.filter((project) => ALLOCATING_PROJECT_STATUSES.includes(project.status)) ?? [];
+  // Active projects the user manages: all for an admin, the led ones for a project manager.
+  const allocatingProjects = currentUser
+    ? getManagedProjects(currentUser, allProjects ?? []).filter((project) =>
+        ALLOCATING_PROJECT_STATUSES.includes(project.status),
+      )
+    : [];
   // A member can be on a project only once, so their projects are left out.
   const projects = allocatingProjects.filter(
     (project) => !project.members.some((member) => member.id === values.userId),

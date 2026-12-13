@@ -8,13 +8,21 @@ import {
   TeamViewTableSkeleton,
 } from "@/features/resources/components/team-view-table";
 import { isResourceView, useResourceView } from "@/features/resources/hooks/use-resource-view";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { canSeeAllResources } from "@/lib/project-access";
 
 // Line tabs in the primary color, as in the design.
 const TRIGGER_CLASS = "flex-none px-3 data-active:text-primary after:bg-primary";
 
-/** Team View / Project View tabs; the selected one is kept in ?view=. */
+/**
+ * Team View / Project View tabs; the selected one is kept in ?view=. A team member sees only
+ * their own utilization, so they get Team View without the Project View tab.
+ */
 export function ResourceViews() {
-  const { view, setView } = useResourceView();
+  const { view: selectedView, setView } = useResourceView();
+  const { data: currentUser } = useCurrentUser();
+  const canSeeAll = currentUser ? canSeeAllResources(currentUser) : false;
+  const view = canSeeAll ? selectedView : "team";
 
   return (
     <Tabs
@@ -28,16 +36,20 @@ export function ResourceViews() {
         <TabsTrigger value="team" className={TRIGGER_CLASS}>
           Team View
         </TabsTrigger>
-        <TabsTrigger value="project" className={TRIGGER_CLASS}>
-          Project View
-        </TabsTrigger>
+        {canSeeAll && (
+          <TabsTrigger value="project" className={TRIGGER_CLASS}>
+            Project View
+          </TabsTrigger>
+        )}
       </TabsList>
       <TabsContent value="team">
         <TeamViewTable />
       </TabsContent>
-      <TabsContent value="project">
-        <ProjectViewTable />
-      </TabsContent>
+      {canSeeAll && (
+        <TabsContent value="project">
+          <ProjectViewTable />
+        </TabsContent>
+      )}
     </Tabs>
   );
 }

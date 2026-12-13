@@ -1,9 +1,14 @@
 import { WEEKLY_CAPACITY_MAX, WEEKLY_CAPACITY_MIN } from "@/lib/weekly-capacity";
+import { getExpiry, INVITE_TOKEN_TTL_MS } from "@/lib/one-time-token";
+import { canManageUsers } from "@/lib/user-role";
 import { ApiError } from "@/services/api-error";
 import { getMockCurrentUser } from "@/services/auth-service";
+import { createTokenValue, saveToken } from "@/services/mock/auth-tokens";
 import {
   addStoredUser,
+  createUserId,
   findStoredUser,
+  isEmailTaken,
   listStoredUsers,
   saveStoredUser,
 } from "@/services/mock/user-store";
@@ -11,6 +16,7 @@ import { DEFAULT_WEEKLY_CAPACITY } from "@/services/mock/users";
 import { mockError, mockResponse } from "@/services/mock-response";
 import { listMockProjects } from "@/services/projects-service";
 import type {
+  InvitationResult,
   InviteMemberInput,
   SetMemberStatusInput,
   TeamMember,
@@ -19,7 +25,12 @@ import type {
 } from "@/types/team";
 import type { User } from "@/types/user";
 
-let nextUserNumber = listStoredUsers().length + 1;
+/** Like the API: managing users is for admins only (403 otherwise). */
+function forbiddenUnlessAdmin(): ApiError | null {
+  return canManageUsers(getMockCurrentUser())
+    ? null
+    : new ApiError(403, "Only admins can manage team members.");
+}
 
 /** Counts on the "server" like the API will: archived projects don't count. */
 function countProjects(userId: string): number {
@@ -52,7 +63,7 @@ export function getTeamMembers({ q, role }: TeamMemberListParams = {}): Promise<
 
 /**
  * Invites a new member (POST /team/invitations). The user is created as INVITED with the
- * default capacity; the API also sends the invitation e-mail.
+ * default capacity, with a one-time invitation token (7 days); the API e-mails the link.
  * Like the API: 409 when a user with the same e-mail (case-insensitive) already exists.
  */
 export function inviteMember({
@@ -60,14 +71,16 @@ export function inviteMember({
   email,
   role,
   jobTitle,
-}: InviteMemberInput): Promise<TeamMember> {
+}: InviteMemberInput): Promise<InvitationResult> {
+  const forbidden = forbiddenUnlessAdmin();
+  if (forbidden) return mockError(forbidden);
   const normalizedEmail = email.trim().toLowerCase();
   if (isEmailTaken(normalizedEmail)) {
     return mockError(new ApiError(409, "A member with this email already exists."));
   }
 
   const user: User = {
-    id: `u-${nextUserNumber++}`,
+    id: createUserId(),
     name: name.trim(),
     email: normalizedEmail,
     jobTitle: jobTitle.trim(),
@@ -77,7 +90,16 @@ export function inviteMember({
   };
   addStoredUser(user);
 
-  return mockResponse(toTeamMember(user));
+  const token = createTokenValue();
+  saveToken({
+    token,
+    kind: "invite",
+    userId: user.id,
+    createdBy: getMockCurrentUser().id,
+    expiresAt: getExpiry(INVITE_TOKEN_TTL_MS),
+    usedAt: null,
+  });
+  return mockResponse({ member: toTeamMember(user), demoInviteToken: token });
 }
 
 /** True when the user is the only active Admin, so they must stay an active Admin. */
@@ -105,6 +127,8 @@ export function updateMember({
   jobTitle,
   weeklyCapacity,
 }: UpdateMemberInput): Promise<TeamMember> {
+  const forbidden = forbiddenUnlessAdmin();
+  if (forbidden) return mockError(forbidden);
   const user = findStoredUser(userId);
   if (!user) {
     return mockError(new ApiError(404, `Member ${userId} not found`));
@@ -139,6 +163,8 @@ export function updateMember({
  * separately), deactivating your own account, or deactivating the last active Admin.
  */
 export function setMemberStatus({ userId, status }: SetMemberStatusInput): Promise<TeamMember> {
+  const forbidden = forbiddenUnlessAdmin();
+  if (forbidden) return mockError(forbidden);
   const user = findStoredUser(userId);
   if (!user) {
     return mockError(new ApiError(404, `Member ${userId} not found`));
@@ -163,15 +189,4 @@ export function setMemberStatus({ userId, status }: SetMemberStatusInput): Promi
 /** For other mock services that need the current users (e.g. resources). */
 export function listMockUsers(): User[] {
   return listStoredUsers();
-}
-
-/**
- * True when a user (other than exceptUserId) already has the e-mail, case-insensitive.
- * The same rule for invitations and for changing your own e-mail.
- */
-export function isEmailTaken(email: string, exceptUserId?: string): boolean {
-  const normalized = email.trim().toLowerCase();
-  return listStoredUsers().some(
-    (user) => user.id !== exceptUserId && user.email.toLowerCase() === normalized,
-  );
 }

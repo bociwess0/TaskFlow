@@ -3,7 +3,7 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ChartContainer,
   ChartLegend,
@@ -17,8 +17,8 @@ import { useProjectProgress } from "@/features/dashboard/hooks/use-dashboard-que
 import { formatMonth } from "@/lib/format";
 
 const chartConfig = {
-  completed: { label: "Completed", color: "var(--success)" },
-  inProgress: { label: "In Progress", color: "var(--primary)" },
+  completed: { label: "Completed tasks", color: "var(--success)" },
+  inProgress: { label: "Open tasks", color: "var(--primary)" },
 } satisfies ChartConfig;
 
 const CHART_HEIGHT_CLASS = "h-64";
@@ -30,13 +30,14 @@ export function ProjectProgressCard() {
     <Card className="gap-4">
       <CardHeader>
         <CardTitle className="font-semibold">Project Progress</CardTitle>
+        <CardDescription>Tasks completed per month and tasks open at month end</CardDescription>
       </CardHeader>
       <CardContent>
         {isPending ? (
           <Skeleton className={`${CHART_HEIGHT_CLASS} w-full`} />
         ) : isError ? (
           <ErrorState message="Could not load project progress." onRetry={() => refetch()} />
-        ) : data.length === 0 ? (
+        ) : data.every((point) => point.completed === 0 && point.inProgress === 0) ? (
           <EmptyState message="No project data yet." />
         ) : (
           <ChartContainer
@@ -50,13 +51,7 @@ export function ProjectProgressCard() {
             >
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
-              <YAxis
-                domain={[0, 100]}
-                ticks={[0, 20, 40, 60, 80, 100]}
-                tickLine={false}
-                axisLine={false}
-                width={40}
-              />
+              <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
               <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
               <ChartLegend
                 verticalAlign="top"
