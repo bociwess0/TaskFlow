@@ -1,5 +1,11 @@
 import { daysUntil } from "@/lib/format";
-import type { MyTaskFilters, Task, TaskDueFilter, TaskFilters } from "@/types/task";
+import type {
+  MyTaskFilters,
+  MyTaskStatusFilter,
+  Task,
+  TaskDueFilter,
+  TaskFilters,
+} from "@/types/task";
 
 /** Assignee filter value for tasks without an assignee. */
 export const UNASSIGNED_FILTER = "unassigned";
@@ -49,9 +55,26 @@ export function compareByDueDate(
   return a.title.localeCompare(b.title);
 }
 
+/** My Tasks order: open tasks first, done tasks last; within each group by due date. */
+export function compareMyTasks(
+  a: Pick<Task, "dueDate" | "title" | "status">,
+  b: Pick<Task, "dueDate" | "title" | "status">,
+): number {
+  const byDone = Number(a.status === "DONE") - Number(b.status === "DONE");
+  return byDone || compareByDueDate(a, b);
+}
+
+/** Without a status filter only open tasks match; "all" matches every status. */
+function matchesMyTaskStatus(task: Pick<Task, "status">, filter: MyTaskStatusFilter | undefined) {
+  if (!filter) {
+    return task.status !== "DONE";
+  }
+  return filter === "all" || task.status === filter;
+}
+
 /**
- * My Tasks filters (GET /tasks/me): every given filter must match. The mock service and the
- * API apply the same rules.
+ * My Tasks filters (GET /tasks/me): every given filter must match, and without a status done
+ * tasks are left out. The mock service and the API apply the same rules.
  */
 export function filterMyTasks<T extends Task>(
   tasks: T[],
@@ -62,7 +85,7 @@ export function filterMyTasks<T extends Task>(
   return tasks.filter(
     (task) =>
       (!search || task.title.toLowerCase().includes(search)) &&
-      (!status || task.status === status) &&
+      matchesMyTaskStatus(task, status) &&
       (!priority || task.priority === priority) &&
       (!projectId || task.projectId === projectId) &&
       (!due || matchesDue(task, due)),

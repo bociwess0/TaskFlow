@@ -54,11 +54,15 @@ export interface TaskFilters {
   due: TaskDueFilter[];
 }
 
+/** My Tasks status filter: one status, or "all" to include done tasks. */
+export type MyTaskStatusFilter = TaskStatus | "all";
+
 /** Query parameters of My Tasks (GET /tasks/me); every given filter must match. */
 export interface MyTaskFilters {
   /** Matches the title. */
   q?: string;
-  status?: TaskStatus;
+  /** Without a status only open tasks (To Do, In Progress, Review) are returned. */
+  status?: MyTaskStatusFilter;
   priority?: Priority;
   projectId?: string;
   due?: TaskDueFilter;
@@ -71,7 +75,7 @@ export interface MyTask extends Task {
 
 /** My Tasks (GET /tasks/me): the signed-in user's tasks on projects that aren't archived. */
 export interface MyTaskList {
-  /** Nearest due date first, tasks without one last. */
+  /** Done tasks last; within each group nearest due date first, tasks without one last. */
   tasks: MyTask[];
   /** Projects of all the user's tasks (before filtering), by name, for the project filter. */
   projects: Pick<Project, "id" | "name">[];

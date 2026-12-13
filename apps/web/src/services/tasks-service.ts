@@ -1,4 +1,4 @@
-import { compareByDueDate, filterMyTasks } from "@/lib/task-filters";
+import { compareMyTasks, filterMyTasks } from "@/lib/task-filters";
 import { toIsoDate } from "@/lib/dates";
 import { applyTaskMove, compareTasks, getCompletedAt } from "@/lib/task-move";
 import { ApiError } from "@/services/api-error";
@@ -535,8 +535,9 @@ export function getProjectTasks(projectId: string): Promise<Task[]> {
 
 /**
  * The signed-in user's tasks on projects that aren't archived, with project names
- * (GET /tasks/me?q=&status=&priority=&projectId=&due=). Filtered and sorted on the "server" like
- * the API: nearest due date first, tasks without one last.
+ * (GET /tasks/me?q=&status=&priority=&projectId=&due=). Without a status only open tasks are
+ * returned; status=all includes done ones. Filtered and sorted on the "server" like the API:
+ * done tasks last, and within each group nearest due date first, tasks without one last.
  */
 export function getMyTasks(params: MyTaskFilters = {}): Promise<MyTaskList> {
   const userId = getMockCurrentUser().id;
@@ -559,7 +560,7 @@ export function getMyTasks(params: MyTaskFilters = {}): Promise<MyTaskList> {
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return mockResponse({
-    tasks: filterMyTasks(mine, params).sort(compareByDueDate),
+    tasks: filterMyTasks(mine, params).sort(compareMyTasks),
     projects: projectOptions,
   });
 }

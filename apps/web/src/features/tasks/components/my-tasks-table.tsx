@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag, SearchX } from "lucide-react";
+import { CircleCheck, Flag, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -55,7 +55,10 @@ export function MyTasksTable() {
   if (data.tasks.length === 0) {
     return (
       <Card className="py-12">
-        {hasFilters ? (
+        {/* Projects come from all the user's tasks, so none means nothing is assigned at all. */}
+        {data.projects.length === 0 ? (
+          <EmptyState message="No tasks are assigned to you" />
+        ) : hasFilters ? (
           <EmptyState
             icon={SearchX}
             message="No tasks match your filters"
@@ -66,7 +69,16 @@ export function MyTasksTable() {
             }
           />
         ) : (
-          <EmptyState message="No tasks are assigned to you" />
+          // Default view (open tasks only) and every assigned task is done.
+          <EmptyState
+            icon={CircleCheck}
+            message="You're all caught up. No open tasks are assigned to you."
+            action={
+              <Button variant="outline" asChild>
+                <Link href="/tasks?status=all">Show all statuses</Link>
+              </Button>
+            }
+          />
         )}
       </Card>
     );

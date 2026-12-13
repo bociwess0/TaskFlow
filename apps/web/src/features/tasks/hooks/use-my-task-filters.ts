@@ -6,7 +6,9 @@ import { useSearchParamsUpdater } from "@/hooks/use-search-params-updater";
 import { hasActiveMyTaskFilters, TASK_DUE_FILTERS } from "@/lib/task-filters";
 import { TASK_PRIORITIES } from "@/lib/task-priority";
 import { TASK_STATUSES } from "@/lib/task-status";
-import type { MyTaskFilters } from "@/types/task";
+import type { MyTaskFilters, MyTaskStatusFilter } from "@/types/task";
+
+const STATUS_FILTERS: MyTaskStatusFilter[] = ["all", ...TASK_STATUSES];
 
 function isOneOf<T extends string>(values: readonly T[], value: string | null): value is T {
   return values.some((item) => item === value);
@@ -14,7 +16,8 @@ function isOneOf<T extends string>(values: readonly T[], value: string | null): 
 
 /**
  * Reads ?q=&status=&priority=&project=&due= and ignores unknown values, so a bad link still
- * renders. An unknown project simply matches no task.
+ * renders. Without ?status= only open tasks are shown (?status=all shows done ones too).
+ * An unknown project simply matches no task.
  */
 function parseFilters(searchParams: URLSearchParams): MyTaskFilters {
   const q = searchParams.get("q")?.trim();
@@ -24,7 +27,7 @@ function parseFilters(searchParams: URLSearchParams): MyTaskFilters {
 
   return {
     q: q || undefined,
-    status: isOneOf(TASK_STATUSES, status) ? status : undefined,
+    status: isOneOf(STATUS_FILTERS, status) ? status : undefined,
     priority: isOneOf(TASK_PRIORITIES, priority) ? priority : undefined,
     projectId: searchParams.get("project") || undefined,
     due: isOneOf(TASK_DUE_FILTERS, due) ? due : undefined,
